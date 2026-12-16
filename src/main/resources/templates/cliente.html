@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi espacio | Panadería</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="portal-page">
+    <main class="portal-card">
+        <p class="eyebrow">Portal de clientes</p>
+        <h1>Hola, <span th:text="${nombre}">cliente</span></h1>
+        <p>Has iniciado sesión correctamente.</p>
+
+        <section aria-labelledby="reservas-title">
+            <h2 id="reservas-title">Mis reservas</h2>
+            <p>Aquí aparecerán tus reservas cuando esté disponible esa funcionalidad.</p>
+        </section>
+
+        <form th:action="@{/logout}" method="post">
+            <button class="login-button" type="submit">Cerrar sesión</button>
+        </form>
+    </main>
+</body>
+</html>

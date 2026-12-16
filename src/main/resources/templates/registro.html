@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crear cuenta | Panadería</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="login-page">
+    <main class="login-layout">
+        <section class="login-story" aria-label="Bienvenida">
+            <a class="brand" th:href="@{/}" aria-label="Panadería, inicio">
+                <span class="brand-icon" aria-hidden="true">P</span>
+                <span>Panadería</span>
+            </a>
+
+            <div class="story-copy">
+                <p class="eyebrow">Tu cuenta de cliente</p>
+                <h1>Reserva tus favoritos cuando quieras.</h1>
+                <p>Crea una cuenta para tener tu espacio personal en la panadería.</p>
+            </div>
+
+            <p class="story-footer">Pan recién hecho. Reservas sencillas.</p>
+            <div class="story-decoration" aria-hidden="true"></div>
+        </section>
+
+        <section class="login-panel" aria-labelledby="register-title">
+            <div class="login-card">
+                <p class="eyebrow">Portal de clientes</p>
+                <h2 id="register-title">Crear cuenta</h2>
+                <p class="login-intro">Elige un nombre de usuario y una contraseña.</p>
+
+                <form class="login-fields" th:action="@{/registro}" th:object="${formulario}" method="post">
+                    <label for="nombre">Nombre de usuario</label>
+                    <input id="nombre" type="text" th:field="*{nombre}"
+                           placeholder="Elige tu nombre" autocomplete="username" required>
+                    <p class="field-error" role="alert"
+                       th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+
+                    <label for="contrasena">Contraseña</label>
+                    <input id="contrasena" name="contrasena" type="password"
+                           placeholder="Al menos 8 caracteres" autocomplete="new-password" required>
+                    <p class="field-error" role="alert"
+                       th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></p>
+
+                    <button class="login-button" type="submit">Crear cuenta</button>
+                </form>
+
+                <p class="register-prompt">
+                    ¿Ya tienes una cuenta? <a th:href="@{/}">Inicia sesión</a>
+                </p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
