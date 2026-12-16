@@ -6,12 +6,20 @@ JDK 21, Docker Desktop.
 ## Arrancar en desarrollo
 copy .env.example .env  
 docker compose up -d db  
-.\gradlew bootRun
+.\gradlew.bat bootRun
 
 abrir http://localhost:8080
 
 ## Todo en Docker
 docker compose --profile full up --build
+
+El perfil `full` también inicia la aplicación en el puerto 8080. No lo ejecutes a la vez que `bootRun`; detén una instancia antes de iniciar la otra.
+
+## Registro e inicio de sesión
+
+Desde la página inicial, un cliente puede crear una cuenta con un nombre de usuario único y una contraseña de entre 8 y 72 caracteres. Las contraseñas se guardan usando BCrypt y las cuentas registradas reciben el rol `USER`; el formulario público no permite crear cuentas `ADMIN`.
+
+Después de iniciar sesión, el cliente accede a `/cliente`. La sección de reservas todavía es una página provisional y se completará cuando se implemente esa funcionalidad.
 
 ## Contexto
 
