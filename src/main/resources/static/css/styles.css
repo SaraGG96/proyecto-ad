@@ -1,2 +1,247 @@
-body { font-family: system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1rem; }
-nav { display: flex; gap: 1rem; border-bottom: 1px solid #ccc; padding-bottom: .5rem; }
+body {
+    font-family: system-ui, sans-serif;
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+nav {
+    display: flex;
+    gap: 1rem;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: .5rem;
+}
+
+.login-page {
+    display: grid;
+    min-height: 100vh;
+    max-width: none;
+    margin: 0;
+    padding: 2rem;
+    box-sizing: border-box;
+    place-items: center;
+    color: #23332d;
+    background: #f5f1e9;
+}
+
+.login-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(68rem, 100%);
+    min-height: 40rem;
+    overflow: hidden;
+    background: #fffefa;
+    border: 1px solid #e8e1d5;
+    border-radius: 1.5rem;
+    box-shadow: 0 1.5rem 4rem rgb(35 51 45 / 10%);
+}
+
+.login-story {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 3rem;
+    color: #fffefa;
+    background: #294b40;
+}
+
+.brand {
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    width: fit-content;
+    color: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.brand-icon {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border-radius: 50%;
+    color: #294b40;
+    background: #f0d7a4;
+}
+
+.story-copy {
+    z-index: 1;
+    max-width: 27rem;
+    margin: 3rem 0;
+}
+
+.eyebrow {
+    margin: 0 0 .75rem;
+    color: #a76c3e;
+    font-size: .75rem;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.login-story .eyebrow {
+    color: #f0d7a4;
+}
+
+.story-copy h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 500;
+    line-height: 1.08;
+}
+
+.story-copy > p:last-child {
+    max-width: 24rem;
+    margin: 1.25rem 0 0;
+    color: #d7e1da;
+    line-height: 1.7;
+}
+
+.story-footer {
+    z-index: 1;
+    margin: 0;
+    color: #d7e1da;
+    font-size: .9rem;
+}
+
+.story-decoration {
+    position: absolute;
+    right: -9rem;
+    bottom: 5rem;
+    width: 25rem;
+    height: 25rem;
+    border: 1px solid rgb(240 215 164 / 25%);
+    border-radius: 50%;
+}
+
+.story-decoration::before,
+.story-decoration::after {
+    position: absolute;
+    border: 1px solid rgb(240 215 164 / 20%);
+    border-radius: 50%;
+    content: "";
+}
+
+.story-decoration::before {
+    inset: 2rem;
+}
+
+.story-decoration::after {
+    inset: 4rem;
+}
+
+.login-panel {
+    display: grid;
+    padding: 3rem;
+    place-items: center;
+}
+
+.login-card {
+    width: min(24rem, 100%);
+}
+
+.login-card h2 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.5rem;
+    font-weight: 500;
+}
+
+.login-intro {
+    margin: .75rem 0 2rem;
+    color: #69756e;
+    line-height: 1.6;
+}
+
+.login-fields {
+    display: grid;
+    gap: .65rem;
+}
+
+.login-fields label {
+    margin-top: .5rem;
+    font-size: .9rem;
+    font-weight: 650;
+}
+
+.login-fields input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: .85rem 1rem;
+    border: 1px solid #d8ded8;
+    border-radius: .65rem;
+    color: #23332d;
+    background: #fff;
+    font: inherit;
+}
+
+.login-fields input:focus {
+    border-color: #527a68;
+    outline: 3px solid rgb(82 122 104 / 18%);
+}
+
+.login-button {
+    margin-top: .75rem;
+    padding: .9rem 1rem;
+    border: 0;
+    border-radius: .65rem;
+    color: #fffefa;
+    background: #294b40;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.login-button:hover {
+    background: #1e3c33;
+}
+
+.demo-note,
+.mockup-note {
+    font-size: .82rem;
+    line-height: 1.6;
+}
+
+.demo-note {
+    margin: 1.5rem 0 .5rem;
+    color: #46564d;
+}
+
+.mockup-note {
+    margin: 0;
+    color: #7a837d;
+}
+
+@media (max-width: 760px) {
+    .login-page {
+        padding: 1rem;
+    }
+
+    .login-layout {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+
+    .login-story {
+        min-height: 17rem;
+        padding: 2rem;
+    }
+
+    .story-copy {
+        margin: 2rem 0;
+    }
+
+    .story-copy h1 {
+        font-size: 2.6rem;
+    }
+
+    .login-panel {
+        padding: 2.5rem 1.5rem;
+    }
+}
