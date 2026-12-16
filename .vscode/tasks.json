@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Levantar BD", "type": "shell", "command": "docker compose up -d db", "problemMatcher": [] },
+    { "label": "Arrancar aplicación", "type": "shell", "command": "./gradlew bootRun", "windows": { "command": ".\\gradlew.bat bootRun" }, "problemMatcher": [] },
+    { "label": "Ejecutar tests", "type": "shell", "command": "./gradlew test", "windows": { "command": ".\\gradlew.bat test" }, "group": "test", "problemMatcher": [] }
+  ]
+}
