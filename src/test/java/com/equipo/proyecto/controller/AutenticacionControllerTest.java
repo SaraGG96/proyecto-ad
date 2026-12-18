@@ -132,7 +132,7 @@ class AutenticacionControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Reservas de clientes")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "No hay reservas guardadas en este momento.")));
+                        "No hay reservas para la fecha seleccionada.")));
         mockMvc.perform(post("/cliente/reservas").with(csrf()).session(session))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/cliente").session(session))

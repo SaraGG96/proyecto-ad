@@ -3,6 +3,8 @@ package com.equipo.proyecto.service;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -77,6 +79,14 @@ public class ReservaService {
     @Transactional(readOnly = true)
     public List<Reserva> listarTodas() {
         return reservaRepository.findAllByOrderByFechaCreacionDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Reserva> listarPorFecha(LocalDate fecha) {
+        LocalDateTime inicio = fecha.atStartOfDay();
+        return reservaRepository
+                .findAllByFechaCreacionGreaterThanEqualAndFechaCreacionLessThanOrderByFechaCreacionDesc(
+                        inicio, inicio.plusDays(1));
     }
 
     @Transactional

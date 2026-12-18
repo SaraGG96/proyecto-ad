@@ -12,7 +12,7 @@
             <div>
                 <p class="eyebrow">Portal de personal</p>
                 <h1>Reservas de clientes</h1>
-                <p>Consulta las reservas guardadas, agrupadas por cliente.</p>
+                <p>Filtra por fecha y consulta las reservas agrupadas por producto.</p>
             </div>
             <form th:action="@{/logout}" method="post">
                 <button class="secondary-button" type="submit">Cerrar sesión</button>
@@ -26,53 +26,64 @@
             No se pudo actualizar la reserva. Puede que ya haya sido resuelta.
         </p>
 
-        <p class="empty-reservations" th:if="${#maps.isEmpty(reservasPorCliente)}">
-            No hay reservas guardadas en este momento.
+        <form class="date-filter" th:action="@{/personal}" method="get">
+            <label for="fecha">Filtrar por día</label>
+            <input id="fecha" name="fecha" type="date" th:value="${fechaSeleccionada}">
+            <button class="secondary-button" type="submit">Filtrar</button>
+            <a th:href="@{/personal}">Mostrar todos los días</a>
+        </form>
+
+        <p class="empty-reservations" th:if="${#maps.isEmpty(reservasPorDia)}">
+            No hay reservas para la fecha seleccionada.
         </p>
 
-        <section class="customer-reservations"
-                 th:each="grupo : ${reservasPorCliente}"
-                 th:aria-label="|Reservas de ${grupo.key}|">
+        <section class="reservation-day"
+                 th:each="dia : ${reservasPorDia}"
+                 th:aria-label="|Reservas del día ${dia.key}|">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">Cliente</p>
-                    <h2 th:text="${grupo.key}">Nombre de cliente</h2>
+                    <p class="eyebrow">Día</p>
+                    <h2><time th:datetime="${dia.key}" th:text="${dia.key}">Fecha</time></h2>
                 </div>
-                <p class="placeholder-note"
-                   th:text="|${grupo.value.size()} reserva(s)|">0 reservas</p>
             </div>
 
-            <article class="reservation-order" th:each="reserva : ${grupo.value}">
-                <div class="reservation-order-heading">
-                    <h3>Reserva <span th:text="${reserva.id}">1</span></h3>
-                    <time th:text="${reserva.fechaCreacion.toString().replace('T', ' ')}">Fecha de reserva</time>
-                </div>
-                <p class="reservation-status">
-                    Estado:
-                    <span class="status-badge"
-                          th:classappend="|status-${#strings.toLowerCase(reserva.estado.name())}|"
-                          th:text="${reserva.estado.etiqueta}">Pendiente</span>
-                </p>
-                <ul>
-                    <li th:each="linea : ${reserva.lineas}">
-                        <span th:text="|${linea.cantidad} × ${linea.nombreProducto}|">Producto reservado</span>
-                        <span th:text="|${#numbers.formatDecimal(linea.subtotal, 1, 2)} €|">0,00 €</span>
-                    </li>
-                </ul>
-                <p class="reservation-total">
-                    Total <strong th:text="|${#numbers.formatDecimal(reserva.total, 1, 2)} €|">0,00 €</strong>
-                </p>
-                <div class="reservation-actions" th:if="${reserva.estado.name() == 'PENDIENTE'}">
-                    <form th:action="@{/personal/reservas/{id}/estado(id=${reserva.id})}" method="post">
-                        <input type="hidden" name="estado" value="COMPLETADA">
-                        <button class="complete-button" type="submit">Marcar como completada</button>
-                    </form>
-                    <form th:action="@{/personal/reservas/{id}/estado(id=${reserva.id})}" method="post">
-                        <input type="hidden" name="estado" value="RECHAZADA">
-                        <button class="reject-button" type="submit">Rechazar reserva</button>
-                    </form>
-                </div>
-            </article>
+            <div class="product-list">
+                <article class="product-card staff-product-card"
+                         th:each="producto : ${dia.value}">
+                    <div class="staff-product-heading">
+                        <h3 th:text="${producto.key}">Producto</h3>
+                        <span th:text="|${producto.value.size()} reserva(s)|">0 reservas</span>
+                    </div>
+                    <ul class="staff-product-reservations">
+                        <li th:each="reserva : ${producto.value}">
+                            <div class="staff-reservation-customer">
+                                <strong th:text="${reserva.nombreCliente}">Nombre de cliente</strong>
+                                <span th:text="|Reserva #${reserva.reservaId} · ${reserva.cantidad} unidad(es)|">
+                                    Reserva y cantidad
+                                </span>
+                            </div>
+                            <div class="staff-reservation-details">
+                                <span th:text="|${#numbers.formatDecimal(reserva.subtotal, 1, 2)} €|">0,00 €</span>
+                                <span class="status-badge"
+                                      th:classappend="|status-${#strings.toLowerCase(reserva.estado.name())}|"
+                                      th:text="${reserva.estado.etiqueta}">Pendiente</span>
+                                <div class="reservation-actions" th:if="${reserva.estado.name() == 'PENDIENTE'}">
+                                    <form th:action="@{/personal/reservas/{id}/estado(id=${reserva.reservaId})}"
+                                          method="post">
+                                        <input type="hidden" name="estado" value="COMPLETADA">
+                                        <button class="complete-button" type="submit">Completar</button>
+                                    </form>
+                                    <form th:action="@{/personal/reservas/{id}/estado(id=${reserva.reservaId})}"
+                                          method="post">
+                                        <input type="hidden" name="estado" value="RECHAZADA">
+                                        <button class="reject-button" type="submit">Rechazar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </article>
+            </div>
         </section>
     </main>
 </body>

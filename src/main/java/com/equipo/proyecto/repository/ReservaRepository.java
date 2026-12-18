@@ -1,5 +1,6 @@
 package com.equipo.proyecto.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -14,4 +15,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     @EntityGraph(attributePaths = {"usuario", "lineas"})
     List<Reserva> findAllByOrderByFechaCreacionDesc();
+
+    @EntityGraph(attributePaths = {"usuario", "lineas"})
+    List<Reserva> findAllByFechaCreacionGreaterThanEqualAndFechaCreacionLessThanOrderByFechaCreacionDesc(
+            LocalDateTime inicio,
+            LocalDateTime fin);
 }

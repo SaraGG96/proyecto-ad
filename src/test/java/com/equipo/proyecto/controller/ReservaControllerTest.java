@@ -1,6 +1,7 @@
 package com.equipo.proyecto.controller;
 
 import java.util.List;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -162,8 +163,8 @@ class ReservaControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("anaReservas")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("beaReservas")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("2 reserva(s)")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("3 × " + producto.getNombre())))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("3 reserva(s)")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("3 unidad(es)")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("clienteSinReservas"))));
     }
@@ -184,7 +185,7 @@ class ReservaControllerTest {
         mockMvc.perform(get("/personal").with(user("personal").roles("PERSONAL")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Pendiente")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Marcar como completada")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Completar")));
 
         mockMvc.perform(post("/personal/reservas/{id}/estado", completada.getId())
                         .with(user("personal").roles("PERSONAL"))
@@ -280,6 +281,30 @@ class ReservaControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Cancelada")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
-                        org.hamcrest.Matchers.containsString("Marcar como completada"))));
+                        org.hamcrest.Matchers.containsString(">Completar<"))));
+    }
+
+    @Test
+    void personalAgrupaPorDiaYFiltraLasReservasPorFecha() throws Exception {
+        Usuario cliente = usuarioRepository.save(new Usuario(
+                "clientePorFecha", passwordEncoder.encode("panaderia123"), Rol.USER));
+        Producto producto = productoRepository.findAll().get(0);
+        reservaService.crear(cliente, List.of(new ReservaProductoForm(producto.getId(), 2)));
+
+        mockMvc.perform(get("/personal").with(user("personal").roles("PERSONAL")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(LocalDate.now().toString())))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(producto.getNombre())))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("clientePorFecha")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("2 unidad(es)")));
+
+        mockMvc.perform(get("/personal")
+                        .param("fecha", LocalDate.now().plusDays(1).toString())
+                        .with(user("personal").roles("PERSONAL")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "No hay reservas para la fecha seleccionada.")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("clientePorFecha"))));
     }
 }

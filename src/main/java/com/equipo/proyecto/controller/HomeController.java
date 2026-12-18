@@ -3,17 +3,20 @@ package com.equipo.proyecto.controller;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.time.LocalDate;
 import java.util.stream.Collectors;
 
 import jakarta.persistence.EntityNotFoundException;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.equipo.proyecto.dto.ReservaProductoPersonalView;
 import com.equipo.proyecto.model.EstadoReserva;
 import com.equipo.proyecto.model.Reserva;
 import com.equipo.proyecto.service.ReservaInvalidaException;
@@ -33,13 +36,32 @@ public class HomeController {
     }
 
     @GetMapping("/personal")
-    public String portalPersonal(Model model) {
-        Map<String, List<Reserva>> reservasPorCliente = reservaService.listarTodas().stream()
+    public String portalPersonal(
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            Model model) {
+        List<Reserva> reservas = fecha == null
+                ? reservaService.listarTodas()
+                : reservaService.listarPorFecha(fecha);
+        Map<LocalDate, Map<String, List<ReservaProductoPersonalView>>> reservasPorDia = reservas.stream()
+                .flatMap(reserva -> reserva.getLineas().stream()
+                        .map(linea -> new ReservaProductoPersonalView(
+                                reserva.getFechaCreacion().toLocalDate(),
+                                linea.getNombreProducto(),
+                                reserva.getId(),
+                                reserva.getUsuario().getNombre(),
+                                linea.getCantidad(),
+                                linea.getSubtotal(),
+                                reserva.getEstado())))
                 .collect(Collectors.groupingBy(
-                        reserva -> reserva.getUsuario().getNombre(),
+                        ReservaProductoPersonalView::fecha,
                         LinkedHashMap::new,
-                        Collectors.toList()));
-        model.addAttribute("reservasPorCliente", reservasPorCliente);
+                        Collectors.groupingBy(
+                                ReservaProductoPersonalView::nombreProducto,
+                                LinkedHashMap::new,
+                                Collectors.toList())));
+        model.addAttribute("reservasPorDia", reservasPorDia);
+        model.addAttribute("fechaSeleccionada", fecha == null ? "" : fecha.toString());
         return "personal";
     }
 

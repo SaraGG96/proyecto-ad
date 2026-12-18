@@ -430,6 +430,87 @@ nav {
     border-top: 1px solid #e8e1d5;
 }
 
+.date-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin: 1.5rem 0 2rem;
+}
+
+.date-filter label {
+    font-weight: 650;
+}
+
+.date-filter input {
+    padding: .6rem .7rem;
+    border: 1px solid #d8ded8;
+    border-radius: .55rem;
+    font: inherit;
+}
+
+.date-filter a {
+    color: #294b40;
+    font-size: .9rem;
+    font-weight: 650;
+}
+
+.reservation-day + .reservation-day {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e8e1d5;
+}
+
+.staff-product-card {
+    display: block;
+}
+
+.staff-product-heading,
+.staff-product-reservations li,
+.staff-reservation-details {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.staff-product-heading > span {
+    color: #69756e;
+    font-size: .85rem;
+}
+
+.staff-product-reservations {
+    display: grid;
+    gap: .75rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.staff-product-reservations li {
+    padding-top: .75rem;
+    border-top: 1px solid #e8e1d5;
+}
+
+.staff-reservation-customer {
+    display: grid;
+    gap: .25rem;
+}
+
+.staff-reservation-customer > span {
+    color: #69756e;
+    font-size: .85rem;
+}
+
+.staff-reservation-details {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.staff-reservation-details .reservation-actions {
+    margin-top: 0;
+}
+
 .reservation-order {
     margin-top: 1rem;
     padding: 1.25rem;
