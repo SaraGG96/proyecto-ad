@@ -146,6 +146,30 @@ nav {
     width: min(24rem, 100%);
 }
 
+.portal-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+}
+
+.portal-link {
+    padding: .6rem .75rem;
+    border: 1px solid #d8ded8;
+    border-radius: .65rem;
+    color: #294b40;
+    font-size: .85rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.portal-link:hover,
+.portal-link.is-active {
+    border-color: #294b40;
+    color: #fffefa;
+    background: #294b40;
+}
+
 .login-card h2 {
     margin: 0;
     font-family: Georgia, "Times New Roman", serif;

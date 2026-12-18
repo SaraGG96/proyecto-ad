@@ -47,7 +47,16 @@ class AutenticacionControllerTest {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Inicia sesión")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Portal de personal")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("action=\"/login\"")));
+    }
+
+    @Test
+    void muestraElPortalDePersonalSinAutenticacion() throws Exception {
+        mockMvc.perform(get("/personal"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Portal de personal")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Estará disponible próximamente")));
     }
 
     @Test

@@ -13,7 +13,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/registro", "/css/**", "/error").permitAll()
+                .requestMatchers("/", "/personal", "/registro", "/css/**", "/error").permitAll()
                 .anyRequest().authenticated())
             .formLogin(form -> form
                     .loginPage("/")
