@@ -2,6 +2,7 @@ build/
 .gradle/
 .env
 .idea/
+bin/
 *.iml
 .vscode/*
 !.vscode/extensions.json
