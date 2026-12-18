@@ -222,4 +222,64 @@ class ReservaControllerTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Completada")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Rechazada")));
     }
+
+    @Test
+    void clienteCancelaSusReservasAunqueYaEstuvieranResueltas() throws Exception {
+        Usuario cliente = usuarioRepository.save(new Usuario(
+                "clienteCancelaciones", passwordEncoder.encode("panaderia123"), Rol.USER));
+        Usuario otroCliente = usuarioRepository.save(new Usuario(
+                "otroCliente", passwordEncoder.encode("panaderia123"), Rol.USER));
+        Producto producto = productoRepository.findAll().get(0);
+
+        Reserva pendiente = reservaService.crear(
+                cliente, List.of(new ReservaProductoForm(producto.getId(), 1)));
+        Reserva completada = reservaService.crear(
+                cliente, List.of(new ReservaProductoForm(producto.getId(), 2)));
+        Reserva rechazada = reservaService.crear(
+                cliente, List.of(new ReservaProductoForm(producto.getId(), 3)));
+        Reserva deOtroCliente = reservaService.crear(
+                otroCliente, List.of(new ReservaProductoForm(producto.getId(), 4)));
+        reservaService.actualizarEstado(completada.getId(), EstadoReserva.COMPLETADA);
+        reservaService.actualizarEstado(rechazada.getId(), EstadoReserva.RECHAZADA);
+        reservaService.actualizarEstado(deOtroCliente.getId(), EstadoReserva.COMPLETADA);
+
+        MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("username", "clienteCancelaciones")
+                        .param("password", "panaderia123"))
+                .andReturn().getRequest().getSession(false);
+
+        for (Reserva reserva : List.of(pendiente, completada, rechazada)) {
+            mockMvc.perform(post("/cliente/reservas/{id}/cancelar", reserva.getId())
+                            .with(csrf())
+                            .session(session))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/cliente?cancelada"));
+        }
+
+        mockMvc.perform(post("/cliente/reservas/{id}/cancelar", deOtroCliente.getId())
+                        .with(csrf())
+                        .session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/cliente?errorCancelacion"));
+
+        for (Reserva reserva : List.of(pendiente, completada, rechazada)) {
+            assertThat(reservaRepository.findById(reserva.getId()).orElseThrow().getEstado())
+                    .isEqualTo(EstadoReserva.CANCELADA);
+        }
+        assertThat(reservaRepository.findById(deOtroCliente.getId()).orElseThrow().getEstado())
+                .isEqualTo(EstadoReserva.COMPLETADA);
+
+        mockMvc.perform(get("/cliente").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Cancelada")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Cancelar reserva"))));
+
+        mockMvc.perform(get("/personal").with(user("personal").roles("PERSONAL")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Cancelada")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Marcar como completada"))));
+    }
 }

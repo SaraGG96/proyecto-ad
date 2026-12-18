@@ -23,6 +23,12 @@
             Tu reserva se ha guardado correctamente.
         </p>
         <p class="notice notice-error" role="alert" th:if="${errorReserva}" th:text="${errorReserva}"></p>
+        <p class="notice notice-success" role="status" th:if="${param.cancelada}">
+            La reserva se ha cancelado.
+        </p>
+        <p class="notice notice-error" role="alert" th:if="${param.errorCancelacion}">
+            No se pudo cancelar la reserva.
+        </p>
 
         <section aria-labelledby="catalogo-title">
             <div class="section-heading">
@@ -94,6 +100,12 @@
                 <p class="reservation-total">
                     Total <strong th:text="|${#numbers.formatDecimal(reserva.total, 1, 2)} €|">0,00 €</strong>
                 </p>
+                <form class="reservation-cancel-form"
+                      th:if="${reserva.estado.name() != 'CANCELADA'}"
+                      th:action="@{/cliente/reservas/{id}/cancelar(id=${reserva.id})}"
+                      method="post">
+                    <button class="reject-button" type="submit">Cancelar reserva</button>
+                </form>
             </article>
         </section>
     </main>

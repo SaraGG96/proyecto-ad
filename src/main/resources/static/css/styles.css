@@ -472,6 +472,11 @@ nav {
     background: #faeaea;
 }
 
+.status-cancelada {
+    color: #5d6260;
+    background: #e9ebea;
+}
+
 .reservation-order ul {
     display: grid;
     gap: .5rem;
@@ -502,6 +507,10 @@ nav {
 
 .reservation-actions form {
     margin: 0;
+}
+
+.reservation-cancel-form {
+    margin: 1rem 0 0;
 }
 
 .complete-button,

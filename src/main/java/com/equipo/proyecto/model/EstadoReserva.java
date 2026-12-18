@@ -3,7 +3,8 @@ package com.equipo.proyecto.model;
 public enum EstadoReserva {
     PENDIENTE("Pendiente"),
     COMPLETADA("Completada"),
-    RECHAZADA("Rechazada");
+    RECHAZADA("Rechazada"),
+    CANCELADA("Cancelada");
 
     private final String etiqueta;
 

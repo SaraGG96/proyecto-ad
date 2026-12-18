@@ -96,4 +96,19 @@ public class ReservaService {
         reserva.cambiarEstado(estado);
         return reservaRepository.save(reserva);
     }
+
+    @Transactional
+    public Reserva cancelar(Long reservaId, Long clienteId) {
+        Reserva reserva = reservaRepository.findById(reservaId)
+                .orElseThrow(() -> new ReservaInvalidaException(
+                        "La reserva no existe o no pertenece a este cliente."));
+
+        if (!reserva.getUsuario().getId().equals(clienteId)) {
+            throw new ReservaInvalidaException(
+                    "La reserva no existe o no pertenece a este cliente.");
+        }
+
+        reserva.cambiarEstado(EstadoReserva.CANCELADA);
+        return reservaRepository.save(reserva);
+    }
 }

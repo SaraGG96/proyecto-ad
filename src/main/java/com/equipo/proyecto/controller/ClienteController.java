@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import com.equipo.proyecto.dto.ReservaForm;
@@ -59,6 +60,18 @@ public class ClienteController {
         } catch (ReservaInvalidaException exception) {
             model.addAttribute("errorReserva", exception.getMessage());
             return mostrarPagina(usuario, model, formulario);
+        }
+    }
+
+    @PostMapping("/cliente/reservas/{id}/cancelar")
+    public String cancelarReserva(
+            @AuthenticationPrincipal Usuario usuario,
+            @PathVariable Long id) {
+        try {
+            reservaService.cancelar(id, usuario.getId());
+            return "redirect:/cliente?cancelada";
+        } catch (ReservaInvalidaException exception) {
+            return "redirect:/cliente?errorCancelacion";
         }
     }
 

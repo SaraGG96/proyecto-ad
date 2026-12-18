@@ -25,7 +25,7 @@ El portal de personal no permite el registro público. Mientras la aplicación n
 
 ## Reservas de clientes
 
-En `/cliente`, cada cliente puede reservar productos del catálogo provisional con las cantidades que necesite. El catálogo de ejemplo se añade a la base de datos al iniciar la aplicación si todavía no hay productos. Cada envío crea una reserva pendiente con el nombre y precio de los productos en ese momento; las reservas quedan asociadas a la cuenta y siguen disponibles al volver a iniciar sesión. El personal puede marcar una reserva pendiente como completada o rechazarla desde `/personal`; el cliente también verá el estado actualizado en su historial.
+En `/cliente`, cada cliente puede reservar productos del catálogo provisional con las cantidades que necesite. El catálogo de ejemplo se añade a la base de datos al iniciar la aplicación si todavía no hay productos. Cada envío crea una reserva pendiente con el nombre y precio de los productos en ese momento; las reservas quedan asociadas a la cuenta y siguen disponibles al volver a iniciar sesión. El personal puede marcar una reserva pendiente como completada o rechazarla desde `/personal`. El cliente puede cancelar cualquiera de sus reservas, incluso si ya estaba completada o rechazada; en ese caso el estado pasa a cancelada y se actualiza también en el portal de personal.
 
 ## Contexto
 
