@@ -14,4 +14,9 @@ public class HomeController {
     public String portalPersonal() {
         return "personal";
     }
+
+    @GetMapping("/login-personal")
+    public String loginPersonal() {
+        return "personal-login";
+    }
 }

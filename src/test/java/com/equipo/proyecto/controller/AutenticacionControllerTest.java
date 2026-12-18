@@ -1,6 +1,5 @@
 package com.equipo.proyecto.controller;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,11 +36,6 @@ class AutenticacionControllerTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    @BeforeEach
-    void limpiarUsuarios() {
-        usuarioRepository.deleteAll();
-    }
-
     @Test
     void muestraLaPaginaDeLoginSinAutenticacion() throws Exception {
         mockMvc.perform(get("/"))
@@ -52,11 +46,27 @@ class AutenticacionControllerTest {
     }
 
     @Test
-    void muestraElPortalDePersonalSinAutenticacion() throws Exception {
-        mockMvc.perform(get("/personal"))
+    void muestraElInicioDeSesionDelPersonalSinAutenticacion() throws Exception {
+        mockMvc.perform(get("/login-personal"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Portal de personal")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Estará disponible próximamente")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("action=\"/login\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Crear cuenta"))));
+    }
+
+    @Test
+    void creaLaCuentaDePersonalPredefinidaAlIniciarLaAplicacion() throws Exception {
+        Usuario personal = usuarioRepository.findByNombreIgnoreCase("personal").orElseThrow();
+        assertThat(personal.getRol()).isEqualTo(Rol.PERSONAL);
+        assertThat(passwordEncoder.matches("test-personal-password", personal.getPassword())).isTrue();
+    }
+
+    @Test
+    void requiereIniciarSesionParaAbrirElPortalDePersonal() throws Exception {
+        mockMvc.perform(get("/personal"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
     }
 
     @Test
@@ -102,6 +112,39 @@ class AutenticacionControllerTest {
         mockMvc.perform(get("/cliente").session(session))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("<span>cliente</span>")));
+        mockMvc.perform(get("/personal").session(session))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void iniciaSesionComoPersonalYAbreSuPortal() throws Exception {
+        MvcResult resultado = mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("portal", "personal")
+                        .param("username", "personal")
+                        .param("password", "test-personal-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/personal"))
+                .andReturn();
+
+        MockHttpSession session = (MockHttpSession) resultado.getRequest().getSession(false);
+        mockMvc.perform(get("/personal").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Estará disponible próximamente")));
+        mockMvc.perform(get("/cliente").session(session))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void rechazaCredencialesIncorrectasDelPersonalEnSuPortalDeAcceso() throws Exception {
+        mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("portal", "personal")
+                        .param("username", "personal")
+                        .param("password", "incorrecta"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login-personal?error"));
     }
 
     @Test

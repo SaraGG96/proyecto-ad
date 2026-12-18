@@ -10,11 +10,15 @@
     <main class="portal-card">
         <nav class="portal-switch" aria-label="Selecciona un portal">
             <a class="portal-link" th:href="@{/}">Portal de clientes</a>
-            <a class="portal-link is-active" th:href="@{/personal}" aria-current="page">Portal de personal</a>
+            <a class="portal-link is-active" th:href="@{/login-personal}" aria-current="page">Portal de personal</a>
         </nav>
 
         <h1>Portal de personal</h1>
         <p>Estamos preparando este espacio. Estará disponible próximamente.</p>
+
+        <form th:action="@{/logout}" method="post">
+            <button class="login-button" type="submit">Cerrar sesión</button>
+        </form>
     </main>
 </body>
 </html>

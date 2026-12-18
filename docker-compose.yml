@@ -24,6 +24,7 @@ services:
       DB_NAME: ${DB_NAME:-proyecto}
       DB_USER: ${DB_USER:-proyecto}
       DB_PASSWORD: ${DB_PASSWORD:-proyecto}
+      PERSONAL_PASSWORD: ${PERSONAL_PASSWORD}
     ports:
       - "8080:8080"
     depends_on:

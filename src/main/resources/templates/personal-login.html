@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Acceso de personal | Panadería</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="login-page">
+    <main class="login-layout">
+        <section class="login-story" aria-label="Bienvenida">
+            <a class="brand" th:href="@{/}" aria-label="Panadería, inicio">
+                <span class="brand-icon" aria-hidden="true">P</span>
+                <span>Panadería</span>
+            </a>
+
+            <div class="story-copy">
+                <p class="eyebrow">Portal de personal</p>
+                <h1>Tu espacio de trabajo.</h1>
+                <p>Accede con la cuenta de personal autorizada.</p>
+            </div>
+
+            <p class="story-footer">Pan recién hecho. Reservas sencillas.</p>
+            <div class="story-decoration" aria-hidden="true"></div>
+        </section>
+
+        <section class="login-panel" aria-labelledby="login-title">
+            <div class="login-card">
+                <nav class="portal-switch" aria-label="Selecciona un portal">
+                    <a class="portal-link" th:href="@{/}">Portal de clientes</a>
+                    <a class="portal-link is-active" th:href="@{/login-personal}" aria-current="page">Portal de personal</a>
+                </nav>
+                <h2 id="login-title">Inicia sesión</h2>
+                <p class="login-intro">Introduce tus credenciales para continuar.</p>
+
+                <p class="notice notice-error" role="alert" th:if="${param.error}">
+                    Nombre de usuario o contraseña incorrectos.
+                </p>
+
+                <form class="login-fields" th:action="@{/login}" method="post">
+                    <input type="hidden" name="portal" value="personal">
+                    <label for="username">Usuario</label>
+                    <input id="username" name="username" type="text"
+                           placeholder="Escribe tu usuario" autocomplete="username" required>
+
+                    <label for="password">Contraseña</label>
+                    <input id="password" name="password" type="password"
+                           placeholder="Escribe tu contraseña" autocomplete="current-password" required>
+
+                    <button class="login-button" type="submit">Iniciar sesión</button>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
