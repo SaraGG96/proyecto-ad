@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.transaction.annotation.Transactional;
 
 import com.equipo.proyecto.model.Producto;
+import com.equipo.proyecto.model.EstadoReserva;
 import com.equipo.proyecto.model.Reserva;
 import com.equipo.proyecto.model.Rol;
 import com.equipo.proyecto.model.Usuario;
@@ -165,5 +166,60 @@ class ReservaControllerTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("3 × " + producto.getNombre())))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("clienteSinReservas"))));
+    }
+
+    @Test
+    void personalResuelveReservasPendientesYElClienteVeLosEstados() throws Exception {
+        Usuario cliente = usuarioRepository.save(new Usuario(
+                "clienteEstados", passwordEncoder.encode("panaderia123"), Rol.USER));
+        Producto producto = productoRepository.findAll().get(0);
+        Reserva completada = reservaService.crear(
+                cliente, List.of(new ReservaProductoForm(producto.getId(), 1)));
+        Reserva rechazada = reservaService.crear(
+                cliente, List.of(new ReservaProductoForm(producto.getId(), 2)));
+
+        assertThat(completada.getEstado()).isEqualTo(EstadoReserva.PENDIENTE);
+        assertThat(rechazada.getEstado()).isEqualTo(EstadoReserva.PENDIENTE);
+
+        mockMvc.perform(get("/personal").with(user("personal").roles("PERSONAL")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Pendiente")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Marcar como completada")));
+
+        mockMvc.perform(post("/personal/reservas/{id}/estado", completada.getId())
+                        .with(user("personal").roles("PERSONAL"))
+                        .with(csrf())
+                        .param("estado", "COMPLETADA"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/personal?actualizada"));
+
+        mockMvc.perform(post("/personal/reservas/{id}/estado", rechazada.getId())
+                        .with(user("personal").roles("PERSONAL"))
+                        .with(csrf())
+                        .param("estado", "RECHAZADA"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/personal?actualizada"));
+
+        assertThat(reservaRepository.findById(completada.getId()).orElseThrow().getEstado())
+                .isEqualTo(EstadoReserva.COMPLETADA);
+        assertThat(reservaRepository.findById(rechazada.getId()).orElseThrow().getEstado())
+                .isEqualTo(EstadoReserva.RECHAZADA);
+
+        mockMvc.perform(post("/personal/reservas/{id}/estado", completada.getId())
+                        .with(user("personal").roles("PERSONAL"))
+                        .with(csrf())
+                        .param("estado", "RECHAZADA"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/personal?error"));
+
+        MockHttpSession session = (MockHttpSession) mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("username", "clienteEstados")
+                        .param("password", "panaderia123"))
+                .andReturn().getRequest().getSession(false);
+        mockMvc.perform(get("/cliente").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Completada")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Rechazada")));
     }
 }

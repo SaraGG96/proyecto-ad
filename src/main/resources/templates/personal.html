@@ -19,6 +19,13 @@
             </form>
         </div>
 
+        <p class="notice notice-success" role="status" th:if="${param.actualizada}">
+            El estado de la reserva se ha actualizado.
+        </p>
+        <p class="notice notice-error" role="alert" th:if="${param.error}">
+            No se pudo actualizar la reserva. Puede que ya haya sido resuelta.
+        </p>
+
         <p class="empty-reservations" th:if="${#maps.isEmpty(reservasPorCliente)}">
             No hay reservas guardadas en este momento.
         </p>
@@ -40,6 +47,12 @@
                     <h3>Reserva <span th:text="${reserva.id}">1</span></h3>
                     <time th:text="${reserva.fechaCreacion.toString().replace('T', ' ')}">Fecha de reserva</time>
                 </div>
+                <p class="reservation-status">
+                    Estado:
+                    <span class="status-badge"
+                          th:classappend="|status-${#strings.toLowerCase(reserva.estado.name())}|"
+                          th:text="${reserva.estado.etiqueta}">Pendiente</span>
+                </p>
                 <ul>
                     <li th:each="linea : ${reserva.lineas}">
                         <span th:text="|${linea.cantidad} × ${linea.nombreProducto}|">Producto reservado</span>
@@ -49,6 +62,16 @@
                 <p class="reservation-total">
                     Total <strong th:text="|${#numbers.formatDecimal(reserva.total, 1, 2)} €|">0,00 €</strong>
                 </p>
+                <div class="reservation-actions" th:if="${reserva.estado.name() == 'PENDIENTE'}">
+                    <form th:action="@{/personal/reservas/{id}/estado(id=${reserva.id})}" method="post">
+                        <input type="hidden" name="estado" value="COMPLETADA">
+                        <button class="complete-button" type="submit">Marcar como completada</button>
+                    </form>
+                    <form th:action="@{/personal/reservas/{id}/estado(id=${reserva.id})}" method="post">
+                        <input type="hidden" name="estado" value="RECHAZADA">
+                        <button class="reject-button" type="submit">Rechazar reserva</button>
+                    </form>
+                </div>
             </article>
         </section>
     </main>

@@ -79,6 +79,12 @@
                     <h3>Reserva <span th:text="${reserva.id}">1</span></h3>
                     <time th:text="${reserva.fechaCreacion.toString().replace('T', ' ')}">Fecha de reserva</time>
                 </div>
+                <p class="reservation-status">
+                    Estado:
+                    <span class="status-badge"
+                          th:classappend="|status-${#strings.toLowerCase(reserva.estado.name())}|"
+                          th:text="${reserva.estado.etiqueta}">Pendiente</span>
+                </p>
                 <ul>
                     <li th:each="linea : ${reserva.lineas}">
                         <span th:text="|${linea.cantidad} × ${linea.nombreProducto}|">Producto reservado</span>

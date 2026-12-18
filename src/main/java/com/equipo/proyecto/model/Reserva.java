@@ -8,6 +8,8 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -31,6 +33,10 @@ public class Reserva {
 
     @Column(nullable = false)
     private LocalDateTime fechaCreacion;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20, columnDefinition = "varchar(20) default 'PENDIENTE'")
+    private EstadoReserva estado = EstadoReserva.PENDIENTE;
 
     @OneToMany(mappedBy = "reserva", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ReservaLinea> lineas = new ArrayList<>();
@@ -58,6 +64,14 @@ public class Reserva {
 
     public LocalDateTime getFechaCreacion() {
         return fechaCreacion;
+    }
+
+    public EstadoReserva getEstado() {
+        return estado;
+    }
+
+    public void cambiarEstado(EstadoReserva estado) {
+        this.estado = estado;
     }
 
     public List<ReservaLinea> getLineas() {

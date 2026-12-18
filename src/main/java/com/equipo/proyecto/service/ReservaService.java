@@ -7,7 +7,10 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.persistence.EntityNotFoundException;
+
 import com.equipo.proyecto.dto.ReservaProductoForm;
+import com.equipo.proyecto.model.EstadoReserva;
 import com.equipo.proyecto.model.Producto;
 import com.equipo.proyecto.model.Reserva;
 import com.equipo.proyecto.model.Usuario;
@@ -74,5 +77,23 @@ public class ReservaService {
     @Transactional(readOnly = true)
     public List<Reserva> listarTodas() {
         return reservaRepository.findAllByOrderByFechaCreacionDesc();
+    }
+
+    @Transactional
+    public Reserva actualizarEstado(Long reservaId, EstadoReserva estado) {
+        if (estado != EstadoReserva.COMPLETADA && estado != EstadoReserva.RECHAZADA) {
+            throw new ReservaInvalidaException("Elige completada o rechazada para resolver la reserva.");
+        }
+
+        Reserva reserva = reservaRepository.findById(reservaId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No existe la reserva con ID " + reservaId));
+
+        if (reserva.getEstado() != EstadoReserva.PENDIENTE) {
+            throw new ReservaInvalidaException("Esta reserva ya ha sido resuelta.");
+        }
+
+        reserva.cambiarEstado(estado);
+        return reservaRepository.save(reserva);
     }
 }

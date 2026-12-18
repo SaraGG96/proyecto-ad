@@ -441,6 +441,37 @@ nav {
     font-size: .85rem;
 }
 
+.reservation-status {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 1rem 0 0;
+    color: #69756e;
+    font-size: .9rem;
+}
+
+.status-badge {
+    padding: .25rem .6rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.status-pendiente {
+    color: #78571b;
+    background: #fff1cd;
+}
+
+.status-completada {
+    color: #22563c;
+    background: #e8f4eb;
+}
+
+.status-rechazada {
+    color: #9a3030;
+    background: #faeaea;
+}
+
 .reservation-order ul {
     display: grid;
     gap: .5rem;
@@ -460,6 +491,45 @@ nav {
     margin: 0;
     padding-top: .75rem;
     border-top: 1px solid #e8e1d5;
+}
+
+.reservation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1rem;
+}
+
+.reservation-actions form {
+    margin: 0;
+}
+
+.complete-button,
+.reject-button {
+    padding: .65rem .85rem;
+    border: 0;
+    border-radius: .55rem;
+    color: #fffefa;
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.complete-button {
+    background: #294b40;
+}
+
+.complete-button:hover {
+    background: #1e3c33;
+}
+
+.reject-button {
+    background: #9a3030;
+}
+
+.reject-button:hover {
+    background: #7d2424;
 }
 
 .form-errors p {
