@@ -130,8 +130,9 @@ class AutenticacionControllerTest {
         MockHttpSession session = (MockHttpSession) resultado.getRequest().getSession(false);
         mockMvc.perform(get("/personal").session(session))
                 .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Reservas de clientes")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "Estará disponible próximamente")));
+                        "No hay reservas guardadas en este momento.")));
         mockMvc.perform(post("/cliente/reservas").with(csrf()).session(session))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/cliente").session(session))

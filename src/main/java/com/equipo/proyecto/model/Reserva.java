@@ -52,6 +52,10 @@ public class Reserva {
         return id;
     }
 
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
     public LocalDateTime getFechaCreacion() {
         return fechaCreacion;
     }

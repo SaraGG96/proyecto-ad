@@ -11,4 +11,7 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     @EntityGraph(attributePaths = {"lineas", "lineas.producto"})
     List<Reserva> findByUsuarioIdOrderByFechaCreacionDesc(Long usuarioId);
+
+    @EntityGraph(attributePaths = {"usuario", "lineas"})
+    List<Reserva> findAllByOrderByFechaCreacionDesc();
 }

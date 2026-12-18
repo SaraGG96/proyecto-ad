@@ -20,9 +20,12 @@ import com.equipo.proyecto.model.Usuario;
 import com.equipo.proyecto.repository.ProductoRepository;
 import com.equipo.proyecto.repository.ReservaRepository;
 import com.equipo.proyecto.repository.UsuarioRepository;
+import com.equipo.proyecto.service.ReservaService;
+import com.equipo.proyecto.dto.ReservaProductoForm;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -48,6 +51,9 @@ class ReservaControllerTest {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private ReservaService reservaService;
 
     @Test
     void guardaLaReservaYLaMuestraCuandoElClienteVuelveAIniciarSesion() throws Exception {
@@ -135,5 +141,29 @@ class ReservaControllerTest {
         assertThat(reservaRepository.findByUsuarioIdOrderByFechaCreacionDesc(
                 usuarioRepository.findByNombreIgnoreCase("clienteSinReserva").orElseThrow().getId()))
                 .isEmpty();
+    }
+
+    @Test
+    void personalConsultaLasReservasAgrupadasPorCliente() throws Exception {
+        Usuario primerCliente = usuarioRepository.save(new Usuario(
+                "anaReservas", passwordEncoder.encode("panaderia123"), Rol.USER));
+        Usuario segundoCliente = usuarioRepository.save(new Usuario(
+                "beaReservas", passwordEncoder.encode("panaderia123"), Rol.USER));
+        Producto producto = productoRepository.findAll().get(0);
+
+        reservaService.crear(primerCliente, List.of(new ReservaProductoForm(producto.getId(), 2)));
+        reservaService.crear(primerCliente, List.of(new ReservaProductoForm(producto.getId(), 1)));
+        reservaService.crear(segundoCliente, List.of(new ReservaProductoForm(producto.getId(), 3)));
+        usuarioRepository.save(new Usuario(
+                "clienteSinReservas", passwordEncoder.encode("panaderia123"), Rol.USER));
+
+        mockMvc.perform(get("/personal").with(user("personal").roles("PERSONAL")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("anaReservas")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("beaReservas")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("2 reserva(s)")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("3 × " + producto.getNombre())))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("clienteSinReservas"))));
     }
 }

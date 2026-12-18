@@ -424,6 +424,12 @@ nav {
     border-top: 1px solid #e8e1d5;
 }
 
+.customer-reservations + .customer-reservations {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e8e1d5;
+}
+
 .reservation-order {
     margin-top: 1rem;
     padding: 1.25rem;

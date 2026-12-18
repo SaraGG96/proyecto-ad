@@ -70,4 +70,9 @@ public class ReservaService {
     public List<Reserva> listarDeCliente(Long usuarioId) {
         return reservaRepository.findByUsuarioIdOrderByFechaCreacionDesc(usuarioId);
     }
+
+    @Transactional(readOnly = true)
+    public List<Reserva> listarTodas() {
+        return reservaRepository.findAllByOrderByFechaCreacionDesc();
+    }
 }
