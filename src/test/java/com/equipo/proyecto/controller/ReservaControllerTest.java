@@ -1,0 +1,139 @@
+package com.equipo.proyecto.controller;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.equipo.proyecto.model.Producto;
+import com.equipo.proyecto.model.Reserva;
+import com.equipo.proyecto.model.Rol;
+import com.equipo.proyecto.model.Usuario;
+import com.equipo.proyecto.repository.ProductoRepository;
+import com.equipo.proyecto.repository.ReservaRepository;
+import com.equipo.proyecto.repository.UsuarioRepository;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class ReservaControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private ProductoRepository productoRepository;
+
+    @Autowired
+    private ReservaRepository reservaRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Test
+    void guardaLaReservaYLaMuestraCuandoElClienteVuelveAIniciarSesion() throws Exception {
+        Usuario cliente = usuarioRepository.save(new Usuario(
+                "clienteReservas", passwordEncoder.encode("panaderia123"), Rol.USER));
+        List<Producto> productos = productoRepository.findAll();
+        assertThat(productos).isNotEmpty();
+
+        MvcResult primerLogin = mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("username", "clienteReservas")
+                        .param("password", "panaderia123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/cliente"))
+                .andReturn();
+        MockHttpSession primeraSesion = (MockHttpSession) primerLogin.getRequest().getSession(false);
+
+        mockMvc.perform(get("/cliente").session(primeraSesion))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Menú de la panadería")));
+
+        MockHttpServletRequestBuilder solicitudReserva = post("/cliente/reservas")
+                .with(csrf())
+                .session(primeraSesion);
+        for (int i = 0; i < productos.size(); i++) {
+            Producto producto = productos.get(i);
+            solicitudReserva
+                    .param("productos[" + i + "].productoId", producto.getId().toString())
+                    .param("productos[" + i + "].cantidad", i == 0 ? "2" : "0");
+        }
+
+        mockMvc.perform(solicitudReserva)
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/cliente?reservada"));
+
+        Reserva reservaGuardada = reservaRepository
+                .findByUsuarioIdOrderByFechaCreacionDesc(cliente.getId())
+                .get(0);
+        assertThat(reservaGuardada.getLineas()).hasSize(1);
+        assertThat(reservaGuardada.getLineas().get(0).getCantidad()).isEqualTo(2);
+        assertThat(reservaGuardada.getTotal())
+                .isEqualByComparingTo(productos.get(0).getPrecio().multiply(java.math.BigDecimal.valueOf(2)));
+
+        mockMvc.perform(post("/logout").with(csrf()).session(primeraSesion))
+                .andExpect(status().is3xxRedirection());
+
+        MvcResult segundoLogin = mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("username", "clienteReservas")
+                        .param("password", "panaderia123"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+        MockHttpSession segundaSesion = (MockHttpSession) segundoLogin.getRequest().getSession(false);
+
+        mockMvc.perform(get("/cliente").session(segundaSesion))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        reservaGuardada.getLineas().get(0).getNombreProducto())))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("2 ×")));
+    }
+
+    @Test
+    void noGuardaUnaReservaSinProductosSeleccionados() throws Exception {
+        usuarioRepository.save(new Usuario(
+                "clienteSinReserva", passwordEncoder.encode("panaderia123"), Rol.USER));
+        MockHttpSession sesion = (MockHttpSession) mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("username", "clienteSinReserva")
+                        .param("password", "panaderia123"))
+                .andReturn().getRequest().getSession(false);
+
+        MockHttpServletRequestBuilder solicitud = post("/cliente/reservas").with(csrf()).session(sesion);
+        List<Producto> productos = productoRepository.findAll();
+        for (int i = 0; i < productos.size(); i++) {
+            solicitud
+                    .param("productos[" + i + "].productoId", productos.get(i).getId().toString())
+                    .param("productos[" + i + "].cantidad", "0");
+        }
+
+        mockMvc.perform(solicitud)
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "Selecciona al menos un producto para reservar.")));
+        assertThat(reservaRepository.findByUsuarioIdOrderByFechaCreacionDesc(
+                usuarioRepository.findByNombreIgnoreCase("clienteSinReserva").orElseThrow().getId()))
+                .isEmpty();
+    }
+}

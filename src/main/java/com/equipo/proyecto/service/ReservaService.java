@@ -1,0 +1,73 @@
+package com.equipo.proyecto.service;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.equipo.proyecto.dto.ReservaProductoForm;
+import com.equipo.proyecto.model.Producto;
+import com.equipo.proyecto.model.Reserva;
+import com.equipo.proyecto.model.Usuario;
+import com.equipo.proyecto.repository.ProductoRepository;
+import com.equipo.proyecto.repository.ReservaRepository;
+import com.equipo.proyecto.repository.UsuarioRepository;
+
+@Service
+public class ReservaService {
+
+    private final ProductoRepository productoRepository;
+    private final ReservaRepository reservaRepository;
+    private final UsuarioRepository usuarioRepository;
+
+    public ReservaService(
+            ProductoRepository productoRepository,
+            ReservaRepository reservaRepository,
+            UsuarioRepository usuarioRepository) {
+        this.productoRepository = productoRepository;
+        this.reservaRepository = reservaRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    @Transactional
+    public Reserva crear(Usuario usuario, List<ReservaProductoForm> productosSolicitados) {
+        if (productosSolicitados == null || productosSolicitados.isEmpty()) {
+            throw new ReservaInvalidaException("Selecciona al menos un producto.");
+        }
+
+        Set<Long> productosIncluidos = new HashSet<>();
+        Usuario cliente = usuarioRepository.getReferenceById(usuario.getId());
+        Reserva reserva = new Reserva(cliente);
+
+        for (ReservaProductoForm solicitado : productosSolicitados) {
+            if (solicitado.getProductoId() == null || !productosIncluidos.add(solicitado.getProductoId())) {
+                throw new ReservaInvalidaException("La lista de productos no es válida. Actualiza la página.");
+            }
+            if (solicitado.getCantidad() < 0 || solicitado.getCantidad() > 99) {
+                throw new ReservaInvalidaException("La cantidad debe estar entre 0 y 99.");
+            }
+            if (solicitado.getCantidad() == 0) {
+                continue;
+            }
+
+            Producto producto = productoRepository.findById(solicitado.getProductoId())
+                    .filter(Producto::isDisponible)
+                    .orElseThrow(() -> new ReservaInvalidaException(
+                            "Uno de los productos ya no está disponible. Actualiza la página."));
+            reserva.agregarLinea(producto, solicitado.getCantidad());
+        }
+
+        if (reserva.getLineas().isEmpty()) {
+            throw new ReservaInvalidaException("Selecciona al menos un producto para reservar.");
+        }
+
+        return reservaRepository.save(reserva);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Reserva> listarDeCliente(Long usuarioId) {
+        return reservaRepository.findByUsuarioIdOrderByFechaCreacionDesc(usuarioId);
+    }
+}

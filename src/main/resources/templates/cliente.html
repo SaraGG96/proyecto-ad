@@ -7,19 +7,89 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body class="portal-page">
-    <main class="portal-card">
-        <p class="eyebrow">Portal de clientes</p>
-        <h1>Hola, <span th:text="${nombre}">cliente</span></h1>
-        <p>Has iniciado sesión correctamente.</p>
+    <main class="portal-card reservation-card">
+        <div class="customer-heading">
+            <div>
+                <p class="eyebrow">Portal de clientes</p>
+                <h1>Hola, <span th:text="${nombre}">cliente</span></h1>
+                <p>Elige tus productos y guarda una reserva para la panadería.</p>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <button class="secondary-button" type="submit">Cerrar sesión</button>
+            </form>
+        </div>
 
-        <section aria-labelledby="reservas-title">
-            <h2 id="reservas-title">Mis reservas</h2>
-            <p>Aquí aparecerán tus reservas cuando esté disponible esa funcionalidad.</p>
+        <p class="notice notice-success" role="status" th:if="${param.reservada}">
+            Tu reserva se ha guardado correctamente.
+        </p>
+        <p class="notice notice-error" role="alert" th:if="${errorReserva}" th:text="${errorReserva}"></p>
+
+        <section aria-labelledby="catalogo-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Horneado cada día</p>
+                    <h2 id="catalogo-title">Menú de la panadería</h2>
+                </div>
+                <p class="placeholder-note">Productos y precios de ejemplo</p>
+            </div>
+
+            <form th:action="@{/cliente/reservas}" th:object="${formulario}" method="post">
+                <div class="product-list">
+                    <article class="product-card" th:each="producto, estado : ${productos}">
+                        <div class="product-copy">
+                            <h3 th:text="${producto.nombre}">Producto</h3>
+                            <p th:text="${producto.descripcion}">Descripción del producto.</p>
+                            <strong th:text="|${#numbers.formatDecimal(producto.precio, 1, 2)} €|">0,00 €</strong>
+                        </div>
+                        <div class="quantity-field">
+                            <label th:for="|cantidad-${estado.index}|">Cantidad</label>
+                            <input type="hidden"
+                                   th:field="*{productos[__${estado.index}__].productoId}">
+                            <input class="quantity-input"
+                                   type="number"
+                                   min="0"
+                                   max="99"
+                                   th:id="|cantidad-${estado.index}|"
+                                   th:field="*{productos[__${estado.index}__].cantidad}">
+                        </div>
+                    </article>
+                </div>
+
+                <div class="form-errors" role="alert" th:if="${#fields.hasErrors('*')}">
+                    <p th:each="error : ${#fields.allErrors()}" th:text="${error}"></p>
+                </div>
+                <button class="login-button reservation-button" type="submit">Guardar reserva</button>
+            </form>
         </section>
 
-        <form th:action="@{/logout}" method="post">
-            <button class="login-button" type="submit">Cerrar sesión</button>
-        </form>
+        <section class="reservation-history" aria-labelledby="reservas-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Tu cuenta</p>
+                    <h2 id="reservas-title">Mis reservas</h2>
+                </div>
+            </div>
+
+            <p class="empty-reservations" th:if="${#lists.isEmpty(reservas)}">
+                Todavía no tienes reservas. Cuando guardes una, aparecerá aquí.
+            </p>
+
+            <article class="reservation-order" th:each="reserva : ${reservas}">
+                <div class="reservation-order-heading">
+                    <h3>Reserva <span th:text="${reserva.id}">1</span></h3>
+                    <time th:text="${reserva.fechaCreacion.toString().replace('T', ' ')}">Fecha de reserva</time>
+                </div>
+                <ul>
+                    <li th:each="linea : ${reserva.lineas}">
+                        <span th:text="|${linea.cantidad} × ${linea.nombreProducto}|">Producto reservado</span>
+                        <span th:text="|${#numbers.formatDecimal(linea.subtotal, 1, 2)} €|">0,00 €</span>
+                    </li>
+                </ul>
+                <p class="reservation-total">
+                    Total <strong th:text="|${#numbers.formatDecimal(reserva.total, 1, 2)} €|">0,00 €</strong>
+                </p>
+            </article>
+        </section>
     </main>
 </body>
 </html>

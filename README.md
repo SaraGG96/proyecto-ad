@@ -23,6 +23,10 @@ Después de iniciar sesión, el cliente accede a `/cliente`. La sección de rese
 
 El portal de personal no permite el registro público. Mientras la aplicación no esté en producción, se crea automáticamente la cuenta `personal` al iniciar si todavía no existe. Configura `PERSONAL_PASSWORD` en tu fichero `.env` (no se guarda en el repositorio); en Docker Compose se pasa esa misma variable al contenedor. Al iniciar sesión desde el portal de personal, la cuenta se dirige a `/personal`, que por ahora es una página provisional. Las rutas `/cliente` y `/personal` solo están disponibles para su rol correspondiente.
 
+## Reservas de clientes
+
+En `/cliente`, cada cliente puede reservar productos del catálogo provisional con las cantidades que necesite. El catálogo de ejemplo se añade a la base de datos al iniciar la aplicación si todavía no hay productos. Cada envío crea una reserva con el nombre y precio de los productos en ese momento; las reservas quedan asociadas a la cuenta y siguen disponibles al volver a iniciar sesión.
+
 ## Contexto
 
 Esta será una app ideada a la gestión de una panadería, para facilitar la gestión de los empleados a la hora de administrar las reservas de los clientes.  

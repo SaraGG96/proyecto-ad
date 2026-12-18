@@ -132,6 +132,8 @@ class AutenticacionControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "Estará disponible próximamente")));
+        mockMvc.perform(post("/cliente/reservas").with(csrf()).session(session))
+                .andExpect(status().isForbidden());
         mockMvc.perform(get("/cliente").session(session))
                 .andExpect(status().isForbidden());
     }

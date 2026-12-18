@@ -289,6 +289,179 @@ nav {
     box-shadow: 0 1.5rem 4rem rgb(35 51 45 / 10%);
 }
 
+.reservation-card {
+    width: min(60rem, 100%);
+    margin: 2rem auto;
+}
+
+.customer-heading,
+.section-heading,
+.reservation-order-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.customer-heading {
+    margin-bottom: 2rem;
+}
+
+.customer-heading h1,
+.section-heading h2 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+}
+
+.customer-heading h1 {
+    font-size: 2.5rem;
+}
+
+.customer-heading p:last-child,
+.placeholder-note,
+.product-card p,
+.empty-reservations,
+.reservation-order time {
+    color: #69756e;
+    line-height: 1.6;
+}
+
+.customer-heading p:last-child {
+    margin: .5rem 0 0;
+}
+
+.section-heading {
+    margin: 2.5rem 0 1rem;
+}
+
+.section-heading h2 {
+    font-size: 1.8rem;
+}
+
+.section-heading .eyebrow {
+    margin-bottom: .35rem;
+}
+
+.placeholder-note {
+    margin: 0;
+    font-size: .85rem;
+}
+
+.product-list {
+    display: grid;
+    gap: .75rem;
+}
+
+.product-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid #e8e1d5;
+    border-radius: .85rem;
+    background: #fff;
+}
+
+.product-copy h3,
+.reservation-order h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.product-copy p {
+    margin: .35rem 0;
+    font-size: .9rem;
+}
+
+.product-copy strong {
+    color: #294b40;
+}
+
+.quantity-field {
+    display: grid;
+    gap: .35rem;
+    min-width: 5rem;
+    font-size: .8rem;
+    font-weight: 650;
+}
+
+.quantity-input {
+    width: 5rem;
+    box-sizing: border-box;
+    padding: .6rem;
+    border: 1px solid #d8ded8;
+    border-radius: .5rem;
+    font: inherit;
+}
+
+.quantity-input:focus {
+    border-color: #527a68;
+    outline: 3px solid rgb(82 122 104 / 18%);
+}
+
+.reservation-button {
+    width: 100%;
+}
+
+.secondary-button {
+    padding: .7rem .9rem;
+    border: 1px solid #d8ded8;
+    border-radius: .65rem;
+    color: #294b40;
+    background: #fffefa;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.secondary-button:hover {
+    background: #f5f1e9;
+}
+
+.reservation-history {
+    border-top: 1px solid #e8e1d5;
+}
+
+.reservation-order {
+    margin-top: 1rem;
+    padding: 1.25rem;
+    border: 1px solid #e8e1d5;
+    border-radius: .85rem;
+}
+
+.reservation-order-heading time {
+    font-size: .85rem;
+}
+
+.reservation-order ul {
+    display: grid;
+    gap: .5rem;
+    margin: 1rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reservation-order li,
+.reservation-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.reservation-total {
+    margin: 0;
+    padding-top: .75rem;
+    border-top: 1px solid #e8e1d5;
+}
+
+.form-errors p {
+    margin: .75rem 0 0;
+    color: #9a3030;
+    font-size: .85rem;
+}
+
 .portal-card h1,
 .portal-card h2 {
     font-family: Georgia, "Times New Roman", serif;
@@ -316,6 +489,16 @@ nav {
 @media (max-width: 760px) {
     .portal-card {
         padding: 2rem 1.5rem;
+    }
+
+    .reservation-card {
+        margin: 0;
+    }
+
+    .customer-heading,
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }
 
