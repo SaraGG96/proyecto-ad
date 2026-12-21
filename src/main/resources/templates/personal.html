@@ -14,9 +14,14 @@
                 <h1>Reservas de clientes</h1>
                 <p>Filtra por fecha y consulta las reservas agrupadas por producto.</p>
             </div>
-            <form th:action="@{/logout}" method="post">
-                <button class="secondary-button" type="submit">Cerrar sesión</button>
-            </form>
+            <div class="staff-header-actions">
+                <a class="secondary-button admin-tools-link"
+                   th:if="${esAdmin}"
+                   th:href="@{/admin/usuarios}">Gestionar usuarios</a>
+                <form th:action="@{/logout}" method="post">
+                    <button class="secondary-button" type="submit">Cerrar sesión</button>
+                </form>
+            </div>
         </div>
 
         <p class="notice notice-success" role="status" th:if="${param.actualizada}">

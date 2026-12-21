@@ -29,6 +29,8 @@ En `/cliente`, cada cliente puede reservar productos del catálogo provisional c
 
 El portal de personal muestra las reservas agrupadas por día y producto, con el nombre del cliente y la cantidad en cada línea. Se puede seleccionar un día para filtrar la lista o volver a mostrar todos los días.
 
+El administrador puede gestionar todas las cuentas desde «Gestionar usuarios» en el portal de personal: cambiar nombre, rol y opcionalmente la contraseña, o eliminar una cuenta y sus reservas. No se muestran contraseñas guardadas; si el administrador modifica su propia cuenta, tendrá que iniciar sesión de nuevo. La aplicación impide eliminar o degradar al último administrador.
+
 ## Contexto
 
 Esta será una app ideada a la gestión de una panadería, para facilitar la gestión de los empleados a la hora de administrar las reservas de los clientes.  

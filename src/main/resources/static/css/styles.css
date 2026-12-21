@@ -455,6 +455,85 @@ nav {
     font-weight: 650;
 }
 
+.staff-header-actions,
+.admin-user-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.admin-tools-link {
+    text-decoration: none;
+}
+
+.admin-user-list {
+    display: grid;
+    gap: .75rem;
+}
+
+.admin-user-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #e8e1d5;
+    border-radius: .85rem;
+    background: #fff;
+}
+
+.admin-user-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.admin-user-details h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.role-badge {
+    padding: .25rem .6rem;
+    border-radius: 999px;
+    color: #294b40;
+    background: #e8f4eb;
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.admin-user-actions form {
+    margin: 0;
+}
+
+.admin-edit-card {
+    width: min(34rem, 100%);
+}
+
+.admin-edit-card h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.5rem;
+    font-weight: 500;
+}
+
+.admin-edit-card select {
+    width: 100%;
+    padding: .85rem 1rem;
+    border: 1px solid #d8ded8;
+    border-radius: .65rem;
+    color: #23332d;
+    background: #fff;
+    font: inherit;
+}
+
+.admin-edit-card select:focus {
+    border-color: #527a68;
+    outline: 3px solid rgb(82 122 104 / 18%);
+}
+
 .reservation-day + .reservation-day {
     margin-top: 2rem;
     padding-top: 1rem;
@@ -667,6 +746,11 @@ nav {
 
     .customer-heading,
     .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-user-row {
         align-items: flex-start;
         flex-direction: column;
     }

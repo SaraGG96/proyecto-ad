@@ -36,6 +36,9 @@
                 <p class="notice notice-error" role="alert" th:if="${param.error}">
                     Nombre de usuario o contraseña incorrectos.
                 </p>
+                <p class="notice notice-success" role="status" th:if="${param.sesionCerrada}">
+                    Los cambios se guardaron. Inicia sesión de nuevo para continuar.
+                </p>
 
                 <form class="login-fields" th:action="@{/login}" method="post">
                     <input type="hidden" name="portal" value="personal">

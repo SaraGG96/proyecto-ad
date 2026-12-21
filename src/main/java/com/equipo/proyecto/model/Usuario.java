@@ -60,6 +60,14 @@ public class Usuario implements UserDetails {
         return rol;
     }
 
+    public void actualizarDatos(String nombre, Rol rol, String contrasenaHash) {
+        this.nombre = nombre;
+        this.rol = rol;
+        if (contrasenaHash != null) {
+            this.contrasenaHash = contrasenaHash;
+        }
+    }
+
     @Override
     public String getUsername() {
         return nombre;
