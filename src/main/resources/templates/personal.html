@@ -25,6 +25,12 @@
         <p class="notice notice-error" role="alert" th:if="${param.error}">
             No se pudo actualizar la reserva. Puede que ya haya sido resuelta.
         </p>
+        <p class="notice notice-success" role="status" th:if="${param.eliminada}">
+            La reserva se ha eliminado.
+        </p>
+        <p class="notice notice-error" role="alert" th:if="${param.errorEliminacion}">
+            No se pudo eliminar la reserva porque ya no existe.
+        </p>
 
         <form class="date-filter" th:action="@{/personal}" method="get">
             <label for="fecha">Filtrar por día</label>
@@ -79,6 +85,15 @@
                                         <button class="reject-button" type="submit">Rechazar</button>
                                     </form>
                                 </div>
+                                <form class="reservation-delete-form"
+                                      th:if="${esAdmin}"
+                                      th:action="@{/admin/reservas/{id}/eliminar(id=${reserva.reservaId})}"
+                                      method="post"
+                                      onsubmit="return confirm('¿Eliminar definitivamente esta reserva?')">
+                                    <input th:if="${fechaSeleccionada != ''}"
+                                           type="hidden" name="fecha" th:value="${fechaSeleccionada}">
+                                    <button class="reject-button" type="submit">Eliminar reserva</button>
+                                </form>
                             </div>
                         </li>
                     </ul>

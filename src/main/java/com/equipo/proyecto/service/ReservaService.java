@@ -121,4 +121,12 @@ public class ReservaService {
         reserva.cambiarEstado(EstadoReserva.CANCELADA);
         return reservaRepository.save(reserva);
     }
+
+    @Transactional
+    public void eliminar(Long reservaId) {
+        Reserva reserva = reservaRepository.findById(reservaId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "No existe la reserva con ID " + reservaId));
+        reservaRepository.delete(reserva);
+    }
 }

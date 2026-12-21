@@ -307,4 +307,52 @@ class ReservaControllerTest {
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("clientePorFecha"))));
     }
+
+    @Test
+    void administradorEntraAlPortalPersonalYEsLaUnicaCuentaQuePuedeEliminarReservas() throws Exception {
+        Usuario admin = usuarioRepository.findByNombreIgnoreCase("admin").orElseThrow();
+        assertThat(admin.getRol()).isEqualTo(Rol.ADMIN);
+        assertThat(passwordEncoder.matches("test-admin-password", admin.getPassword())).isTrue();
+
+        MvcResult resultado = mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("portal", "personal")
+                        .param("username", "admin")
+                        .param("password", "test-admin-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/personal"))
+                .andReturn();
+        MockHttpSession sesionAdmin = (MockHttpSession) resultado.getRequest().getSession(false);
+
+        Usuario cliente = usuarioRepository.save(new Usuario(
+                "clienteEliminar", passwordEncoder.encode("panaderia123"), Rol.USER));
+        Producto producto = productoRepository.findAll().get(0);
+        Reserva reserva = reservaService.crear(
+                cliente, List.of(new ReservaProductoForm(producto.getId(), 1)));
+
+        mockMvc.perform(get("/personal").session(sesionAdmin))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Eliminar reserva")));
+
+        mockMvc.perform(post("/admin/reservas/{id}/eliminar", reserva.getId())
+                        .with(user("personal").roles("PERSONAL"))
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/admin/reservas/{id}/eliminar", reserva.getId())
+                        .with(user("clienteEliminar").roles("USER"))
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/admin/reservas/{id}/eliminar", reserva.getId())
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/personal?eliminada"));
+
+        assertThat(reservaRepository.findById(reserva.getId())).isEmpty();
+        mockMvc.perform(get("/personal").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "No hay reservas para la fecha seleccionada.")));
+    }
 }

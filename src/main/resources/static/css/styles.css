@@ -511,6 +511,10 @@ nav {
     margin-top: 0;
 }
 
+.reservation-delete-form {
+    margin: 0;
+}
+
 .reservation-order {
     margin-top: 1rem;
     padding: 1.25rem;

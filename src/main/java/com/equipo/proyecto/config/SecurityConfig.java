@@ -16,7 +16,8 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         AuthenticationSuccessHandler successHandler = (request, response, authentication) -> {
-            String destination = hasRole(authentication, "ROLE_PERSONAL") ? "/personal" : "/cliente";
+            String destination = hasRole(authentication, "ROLE_PERSONAL")
+                    || hasRole(authentication, "ROLE_ADMIN") ? "/personal" : "/cliente";
             response.sendRedirect(request.getContextPath() + destination);
         };
         AuthenticationFailureHandler failureHandler = (request, response, exception) -> {
@@ -29,7 +30,8 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/login-personal", "/registro", "/css/**", "/error").permitAll()
                 .requestMatchers("/cliente/**").hasRole("USER")
-                .requestMatchers("/personal/**").hasRole("PERSONAL")
+                .requestMatchers("/personal/**").hasAnyRole("PERSONAL", "ADMIN")
+                .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .formLogin(form -> form
                     .loginPage("/")

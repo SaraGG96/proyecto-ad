@@ -11,6 +11,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,6 +38,7 @@ public class HomeController {
 
     @GetMapping("/personal")
     public String portalPersonal(
+            Authentication authentication,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             Model model) {
@@ -62,6 +64,8 @@ public class HomeController {
                                 Collectors.toList())));
         model.addAttribute("reservasPorDia", reservasPorDia);
         model.addAttribute("fechaSeleccionada", fecha == null ? "" : fecha.toString());
+        model.addAttribute("esAdmin", authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority())));
         return "personal";
     }
 
@@ -74,6 +78,23 @@ public class HomeController {
             return "redirect:/personal?actualizada";
         } catch (ReservaInvalidaException | EntityNotFoundException exception) {
             return "redirect:/personal?error";
+        }
+    }
+
+    @PostMapping("/admin/reservas/{id}/eliminar")
+    public String eliminarReserva(
+            @PathVariable Long id,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
+        try {
+            reservaService.eliminar(id);
+            return fecha == null
+                    ? "redirect:/personal?eliminada"
+                    : "redirect:/personal?fecha=" + fecha + "&eliminada";
+        } catch (EntityNotFoundException exception) {
+            return fecha == null
+                    ? "redirect:/personal?errorEliminacion"
+                    : "redirect:/personal?fecha=" + fecha + "&errorEliminacion";
         }
     }
 

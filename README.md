@@ -21,7 +21,7 @@ Desde la página inicial, un cliente puede crear una cuenta con un nombre de usu
 
 Después de iniciar sesión, el cliente accede a `/cliente`. La sección de reservas todavía es una página provisional y se completará cuando se implemente esa funcionalidad.
 
-El portal de personal no permite el registro público. Mientras la aplicación no esté en producción, se crea automáticamente la cuenta `personal` al iniciar si todavía no existe. Configura `PERSONAL_PASSWORD` en tu fichero `.env` (no se guarda en el repositorio); en Docker Compose se pasa esa misma variable al contenedor. Al iniciar sesión desde el portal de personal, la cuenta se dirige a `/personal`, que por ahora es una página provisional. Las rutas `/cliente` y `/personal` solo están disponibles para su rol correspondiente.
+El portal de personal no permite el registro público. Mientras la aplicación no esté en producción, se crean automáticamente las cuentas `personal` y `admin` al iniciar si todavía no existen. Configura `PERSONAL_PASSWORD` y `ADMIN_PASSWORD` en tu fichero `.env` (no se guardan en el repositorio); en Docker Compose se pasan esas variables al contenedor. Ambas cuentas acceden desde el portal de personal y se dirigen a `/personal`. El administrador ve las herramientas exclusivas de administración; por ahora, puede eliminar reservas. Las rutas `/cliente`, `/personal` y `/admin` están protegidas según el rol correspondiente.
 
 ## Reservas de clientes
 
