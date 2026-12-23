@@ -401,6 +401,15 @@ nav {
     outline: 3px solid rgb(82 122 104 / 18%);
 }
 
+.reservation-date-field {
+    max-width: 16rem;
+    margin-bottom: .85rem;
+}
+
+.reservation-date-field .quantity-input {
+    width: 100%;
+}
+
 .reservation-button {
     width: 100%;
 }

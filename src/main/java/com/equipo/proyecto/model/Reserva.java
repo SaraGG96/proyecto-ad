@@ -1,6 +1,7 @@
 package com.equipo.proyecto.model;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +35,9 @@ public class Reserva {
     @Column(nullable = false)
     private LocalDateTime fechaCreacion;
 
+    @Column(name = "fecha_reserva")
+    private LocalDate fechaReserva;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20, columnDefinition = "varchar(20) default 'PENDIENTE'")
     private EstadoReserva estado = EstadoReserva.PENDIENTE;
@@ -44,9 +48,10 @@ public class Reserva {
     protected Reserva() {
     }
 
-    public Reserva(Usuario usuario) {
+    public Reserva(Usuario usuario, LocalDate fechaReserva) {
         this.usuario = usuario;
         this.fechaCreacion = LocalDateTime.now();
+        this.fechaReserva = fechaReserva;
     }
 
     public void agregarLinea(Producto producto, int cantidad) {
@@ -64,6 +69,10 @@ public class Reserva {
 
     public LocalDateTime getFechaCreacion() {
         return fechaCreacion;
+    }
+
+    public LocalDate getFechaReserva() {
+        return fechaReserva == null ? fechaCreacion.toLocalDate() : fechaReserva;
     }
 
     public EstadoReserva getEstado() {

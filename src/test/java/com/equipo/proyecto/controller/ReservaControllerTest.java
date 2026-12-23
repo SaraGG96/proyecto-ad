@@ -87,6 +87,8 @@ class ReservaControllerTest {
                     .param("productos[" + i + "].productoId", producto.getId().toString())
                     .param("productos[" + i + "].cantidad", i == 0 ? "2" : "0");
         }
+        LocalDate fechaReserva = LocalDate.now().plusDays(2);
+        solicitudReserva.param("fechaReserva", fechaReserva.toString());
 
         mockMvc.perform(solicitudReserva)
                 .andExpect(status().is3xxRedirection())
@@ -95,6 +97,7 @@ class ReservaControllerTest {
         Reserva reservaGuardada = reservaRepository
                 .findByUsuarioIdOrderByFechaCreacionDesc(cliente.getId())
                 .get(0);
+        assertThat(reservaGuardada.getFechaReserva()).isEqualTo(fechaReserva);
         assertThat(reservaGuardada.getLineas()).hasSize(1);
         assertThat(reservaGuardada.getLineas().get(0).getCantidad()).isEqualTo(2);
         assertThat(reservaGuardada.getTotal())
@@ -115,7 +118,8 @@ class ReservaControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         reservaGuardada.getLineas().get(0).getNombreProducto())))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("2 ×")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("2 ×")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(fechaReserva.toString())));
     }
 
     @Test
@@ -142,6 +146,34 @@ class ReservaControllerTest {
                         "Selecciona al menos un producto para reservar.")));
         assertThat(reservaRepository.findByUsuarioIdOrderByFechaCreacionDesc(
                 usuarioRepository.findByNombreIgnoreCase("clienteSinReserva").orElseThrow().getId()))
+                .isEmpty();
+    }
+
+    @Test
+    void noPermiteReservarParaUnDiaAnteriorAHoy() throws Exception {
+        Usuario cliente = usuarioRepository.save(new Usuario(
+                "clienteFechaPasada", passwordEncoder.encode("panaderia123"), Rol.USER));
+        MockHttpSession sesion = (MockHttpSession) mockMvc.perform(post("/login")
+                        .with(csrf())
+                        .param("username", "clienteFechaPasada")
+                        .param("password", "panaderia123"))
+                .andReturn().getRequest().getSession(false);
+        List<Producto> productos = productoRepository.findAll();
+        MockHttpServletRequestBuilder solicitud = post("/cliente/reservas")
+                .with(csrf())
+                .session(sesion)
+                .param("fechaReserva", LocalDate.now().minusDays(1).toString());
+        for (int i = 0; i < productos.size(); i++) {
+            solicitud
+                    .param("productos[" + i + "].productoId", productos.get(i).getId().toString())
+                    .param("productos[" + i + "].cantidad", i == 0 ? "1" : "0");
+        }
+
+        mockMvc.perform(solicitud)
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "El día de la reserva no puede ser anterior a hoy.")));
+        assertThat(reservaRepository.findByUsuarioIdOrderByFechaCreacionDesc(cliente.getId()))
                 .isEmpty();
     }
 
@@ -289,17 +321,25 @@ class ReservaControllerTest {
         Usuario cliente = usuarioRepository.save(new Usuario(
                 "clientePorFecha", passwordEncoder.encode("panaderia123"), Rol.USER));
         Producto producto = productoRepository.findAll().get(0);
-        reservaService.crear(cliente, List.of(new ReservaProductoForm(producto.getId(), 2)));
+        LocalDate fechaReserva = LocalDate.now().plusDays(2);
+        reservaService.crear(
+                cliente, fechaReserva, List.of(new ReservaProductoForm(producto.getId(), 2)));
 
         mockMvc.perform(get("/personal").with(user("personal").roles("PERSONAL")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString(LocalDate.now().toString())))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(fechaReserva.toString())))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(producto.getNombre())))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("clientePorFecha")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("2 unidad(es)")));
 
         mockMvc.perform(get("/personal")
-                        .param("fecha", LocalDate.now().plusDays(1).toString())
+                        .param("fecha", fechaReserva.toString())
+                        .with(user("personal").roles("PERSONAL")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("clientePorFecha")));
+
+        mockMvc.perform(get("/personal")
+                        .param("fecha", fechaReserva.minusDays(1).toString())
                         .with(user("personal").roles("PERSONAL")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(

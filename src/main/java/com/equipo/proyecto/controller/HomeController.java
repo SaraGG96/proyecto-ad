@@ -48,7 +48,7 @@ public class HomeController {
         Map<LocalDate, Map<String, List<ReservaProductoPersonalView>>> reservasPorDia = reservas.stream()
                 .flatMap(reserva -> reserva.getLineas().stream()
                         .map(linea -> new ReservaProductoPersonalView(
-                                reserva.getFechaCreacion().toLocalDate(),
+                                reserva.getFechaReserva(),
                                 linea.getNombreProducto(),
                                 reserva.getId(),
                                 reserva.getUsuario().getNombre(),

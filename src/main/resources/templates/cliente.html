@@ -40,6 +40,15 @@
             </div>
 
             <form th:action="@{/cliente/reservas}" th:object="${formulario}" method="post">
+                <div class="quantity-field reservation-date-field">
+                    <label for="fechaReserva">Día de la reserva</label>
+                    <input id="fechaReserva"
+                           class="quantity-input"
+                           type="date"
+                           th:field="*{fechaReserva}"
+                           th:attr="min=${fechaMinima}"
+                           required>
+                </div>
                 <div class="product-list">
                     <article class="product-card" th:each="producto, estado : ${productos}">
                         <div class="product-copy">
@@ -85,6 +94,7 @@
                     <h3>Reserva <span th:text="${reserva.id}">1</span></h3>
                     <time th:text="${reserva.fechaCreacion.toString().replace('T', ' ')}">Fecha de reserva</time>
                 </div>
+                <p>Día elegido: <time th:text="${reserva.fechaReserva}">Día de la reserva</time></p>
                 <p class="reservation-status">
                     Estado:
                     <span class="status-badge"

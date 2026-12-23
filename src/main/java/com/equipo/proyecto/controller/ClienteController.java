@@ -1,5 +1,6 @@
 package com.equipo.proyecto.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import jakarta.validation.Valid;
@@ -36,6 +37,7 @@ public class ClienteController {
     @GetMapping("/cliente")
     public String portal(@AuthenticationPrincipal Usuario usuario, Model model) {
         model.addAttribute("nombre", usuario.getNombre());
+        model.addAttribute("fechaMinima", LocalDate.now().toString());
         model.addAttribute("productos", productoService.listar().stream()
                 .filter(Producto::isDisponible)
                 .toList());
@@ -55,7 +57,7 @@ public class ClienteController {
         }
 
         try {
-            reservaService.crear(usuario, formulario.getProductos());
+            reservaService.crear(usuario, formulario.getFechaReserva(), formulario.getProductos());
             return "redirect:/cliente?reservada";
         } catch (ReservaInvalidaException exception) {
             model.addAttribute("errorReserva", exception.getMessage());
@@ -77,6 +79,7 @@ public class ClienteController {
 
     private String mostrarPagina(Usuario usuario, Model model, ReservaForm formulario) {
         model.addAttribute("nombre", usuario.getNombre());
+        model.addAttribute("fechaMinima", LocalDate.now().toString());
         model.addAttribute("productos", productoService.listar().stream()
                 .filter(Producto::isDisponible)
                 .toList());

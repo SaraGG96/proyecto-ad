@@ -38,13 +38,24 @@ public class ReservaService {
 
     @Transactional
     public Reserva crear(Usuario usuario, List<ReservaProductoForm> productosSolicitados) {
+        return crear(usuario, LocalDate.now(), productosSolicitados);
+    }
+
+    @Transactional
+    public Reserva crear(
+            Usuario usuario,
+            LocalDate fechaReserva,
+            List<ReservaProductoForm> productosSolicitados) {
+        if (fechaReserva == null || fechaReserva.isBefore(LocalDate.now())) {
+            throw new ReservaInvalidaException("El día de la reserva no puede ser anterior a hoy.");
+        }
         if (productosSolicitados == null || productosSolicitados.isEmpty()) {
             throw new ReservaInvalidaException("Selecciona al menos un producto.");
         }
 
         Set<Long> productosIncluidos = new HashSet<>();
         Usuario cliente = usuarioRepository.getReferenceById(usuario.getId());
-        Reserva reserva = new Reserva(cliente);
+        Reserva reserva = new Reserva(cliente, fechaReserva);
 
         for (ReservaProductoForm solicitado : productosSolicitados) {
             if (solicitado.getProductoId() == null || !productosIncluidos.add(solicitado.getProductoId())) {
@@ -85,8 +96,7 @@ public class ReservaService {
     public List<Reserva> listarPorFecha(LocalDate fecha) {
         LocalDateTime inicio = fecha.atStartOfDay();
         return reservaRepository
-                .findAllByFechaCreacionGreaterThanEqualAndFechaCreacionLessThanOrderByFechaCreacionDesc(
-                        inicio, inicio.plusDays(1));
+                .findAllByFechaReservaOrFechaCreacion(fecha, inicio, inicio.plusDays(1));
     }
 
     @Transactional
