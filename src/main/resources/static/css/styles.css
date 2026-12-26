@@ -513,10 +513,6 @@ nav {
     font-weight: 700;
 }
 
-.admin-user-actions form {
-    margin: 0;
-}
-
 .admin-edit-card {
     width: min(34rem, 100%);
 }
@@ -742,6 +738,11 @@ nav {
 
 .portal-card form {
     margin-top: 2rem;
+}
+
+.staff-header-actions form,
+.admin-user-actions form {
+    margin: 0;
 }
 
 @media (max-width: 760px) {
