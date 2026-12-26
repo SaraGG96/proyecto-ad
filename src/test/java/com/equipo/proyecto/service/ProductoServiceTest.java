@@ -13,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.equipo.proyecto.model.Producto;
 import com.equipo.proyecto.repository.ProductoRepository;
+import com.equipo.proyecto.repository.ReservaLineaRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -25,6 +26,9 @@ class ProductoServiceTest {
 
     @Mock
     private ProductoRepository productoRepository;
+
+    @Mock
+    private ReservaLineaRepository reservaLineaRepository;
 
     @InjectMocks
     private ProductoService productoService;

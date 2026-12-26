@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar artículo | Panadería</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="portal-page">
+    <main class="portal-card admin-edit-card">
+        <p class="eyebrow">Administración</p>
+        <h1>Editar artículo</h1>
+        <p class="login-intro">Actualiza el nombre o el precio del artículo.</p>
+
+        <form class="login-fields"
+              th:action="@{/admin/menu/{id}/editar(id=${productoId})}"
+              th:object="${formulario}"
+              method="post">
+            <label for="nombre">Nombre del artículo</label>
+            <input id="nombre" type="text" th:field="*{nombre}" required>
+            <p class="field-error" role="alert"
+               th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+
+            <label for="precio">Precio (€)</label>
+            <input id="precio" type="number" min="0.01" step="0.01"
+                   th:field="*{precio}" required>
+            <p class="field-error" role="alert"
+               th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></p>
+
+            <button class="login-button" type="submit">Guardar cambios</button>
+        </form>
+
+        <p class="register-prompt">
+            <a th:href="@{/admin/menu}">Volver al menú</a>
+        </p>
+    </main>
+</body>
+</html>

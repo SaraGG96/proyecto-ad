@@ -511,6 +511,42 @@ nav {
     font-weight: 700;
 }
 
+.admin-menu-list {
+    display: grid;
+    gap: .75rem;
+}
+
+.admin-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #e8e1d5;
+    border-radius: .85rem;
+    background: #fff;
+}
+
+.admin-menu-item h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.admin-menu-item p {
+    margin: .35rem 0;
+    font-size: .9rem;
+}
+
+.admin-menu-item strong {
+    color: #294b40;
+}
+
+.admin-menu-actions {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
 .admin-edit-card {
     width: min(34rem, 100%);
 }
@@ -739,7 +775,8 @@ nav {
 }
 
 .staff-header-actions form,
-.admin-user-actions form {
+.admin-user-actions form,
+.admin-menu-actions form {
     margin: 0;
 }
 
@@ -759,6 +796,11 @@ nav {
     }
 
     .admin-user-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-menu-item {
         align-items: flex-start;
         flex-direction: column;
     }

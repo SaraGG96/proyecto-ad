@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestionar menú | Panadería</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body class="portal-page">
+    <main class="portal-card reservation-card">
+        <div class="customer-heading">
+            <div>
+                <p class="eyebrow">Administración</p>
+                <h1>Menú de la panadería</h1>
+                <p>Modifica el nombre o el precio de los artículos y elimina los que ya no se ofrezcan.</p>
+            </div>
+            <div class="staff-header-actions">
+                <a class="secondary-button" th:href="@{/admin/usuarios}">Gestionar usuarios</a>
+                <a class="secondary-button" th:href="@{/personal}">Volver a reservas</a>
+            </div>
+        </div>
+
+        <p class="notice notice-success" role="status" th:if="${param.actualizado}">
+            El artículo se ha actualizado.
+        </p>
+        <p class="notice notice-success" role="status" th:if="${param.eliminado}">
+            El artículo y sus líneas de reserva se han eliminado.
+        </p>
+        <p class="notice notice-error" role="alert" th:if="${param.error}">
+            No se encontró el artículo solicitado.
+        </p>
+        <p class="empty-reservations" th:if="${#lists.isEmpty(productos)}">
+            No hay artículos en el menú.
+        </p>
+
+        <div class="admin-menu-list" th:if="${!#lists.isEmpty(productos)}">
+            <article class="admin-menu-item" th:each="producto : ${productos}">
+                <div>
+                    <h2 th:text="${producto.nombre}">Artículo</h2>
+                    <p th:text="${producto.descripcion}">Descripción</p>
+                    <strong th:text="|${#numbers.formatDecimal(producto.precio, 1, 2)} €|">0,00 €</strong>
+                </div>
+                <div class="admin-menu-actions">
+                    <a class="secondary-button"
+                       th:href="@{/admin/menu/{id}/editar(id=${producto.id})}">Editar</a>
+                    <form th:action="@{/admin/menu/{id}/eliminar(id=${producto.id})}"
+                          method="post"
+                          onsubmit="return confirm('¿Eliminar este artículo y sus líneas de reserva? Las reservas se conservarán.')">
+                        <button class="reject-button" type="submit">Eliminar</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </main>
+</body>
+</html>

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.equipo.proyecto.config.ProductoCatalogoInicializador;
 import com.equipo.proyecto.model.Producto;
+import com.equipo.proyecto.repository.EstadoCatalogoRepository;
 import com.equipo.proyecto.repository.ProductoRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,13 +24,18 @@ class ProyectoApplicationTests {
     @Autowired
     private ProductoCatalogoInicializador catalogoInicializador;
 
+    @Autowired
+    private EstadoCatalogoRepository estadoCatalogoRepository;
+
     @Test
     void contextLoads() {
     }
 
     @Test
     @Transactional
-    void cargaSoloElMenuActualYEliminaProductosFueraDeEl() {
+    void cargaElMenuUnaVezYConservaLosCambiosDeAdministracion() {
+        estadoCatalogoRepository.deleteById("menu-panaderia-v1");
+        estadoCatalogoRepository.flush();
         Producto productoObsoleto = productoRepository.save(nuevoProducto("Producto obsoleto", "3.00"));
         Producto productoMenu = productoRepository.findAll().stream()
                 .filter(producto -> producto.getNombre().equals("Piezas normales"))
@@ -51,6 +57,22 @@ class ProyectoApplicationTests {
                 .isEqualByComparingTo("4.00");
         assertThat(buscarProducto(productos, "Kilo de hojaldritas").getDescripcion())
                 .contains("1 kg");
+
+        productoMenu = buscarProducto(productos, "Piezas normales");
+        productoMenu.setNombre("Artículo renombrado");
+        productoMenu.setPrecio(new BigDecimal("9.45"));
+        productoRepository.save(productoMenu);
+        Long productoEliminadoId = buscarProducto(productos, "Buñuelos").getId();
+        productoRepository.deleteById(productoEliminadoId);
+
+        catalogoInicializador.run(null);
+
+        assertThat(productoRepository.findAll()).hasSize(44);
+        assertThat(productoRepository.findById(productoMenu.getId()).orElseThrow().getNombre())
+                .isEqualTo("Artículo renombrado");
+        assertThat(productoRepository.findById(productoMenu.getId()).orElseThrow().getPrecio())
+                .isEqualByComparingTo("9.45");
+        assertThat(productoRepository.findById(productoEliminadoId)).isEmpty();
     }
 
     private Producto buscarProducto(List<Producto> productos, String nombre) {

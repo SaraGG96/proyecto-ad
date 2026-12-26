@@ -18,6 +18,9 @@
                 <a class="secondary-button admin-tools-link"
                    th:if="${esAdmin}"
                    th:href="@{/admin/usuarios}">Gestionar usuarios</a>
+                <a class="secondary-button admin-tools-link"
+                   th:if="${esAdmin}"
+                   th:href="@{/admin/menu}">Gestionar menú</a>
                 <form th:action="@{/logout}" method="post">
                     <button class="secondary-button" type="submit">Cerrar sesión</button>
                 </form>

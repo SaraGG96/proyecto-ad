@@ -29,7 +29,7 @@ Los estados de esta lista describen lo que se puede comprobar en el repositorio:
 
 - `Usuario`: el cliente se registra y el administrador puede consultar, editar y eliminar cuentas.
 - `Reserva`: el cliente puede crear y consultar sus reservas; el personal cambia su estado; el cliente puede cancelarlas y el administrador puede eliminarlas.
-- `Producto`: existe CRUD en la capa de servicio, pero todavía no hay una pantalla o controlador para gestionar productos desde la aplicación.
+- `Producto`: el administrador puede editar nombres y precios desde `/admin/menu` y eliminar artículos. Al eliminar uno, se borran solo sus líneas de las reservas; las reservas se conservan. 
 - Las reservas se relacionan con el usuario y con sus líneas; cada línea se relaciona con un producto. Las líneas se crean junto con la reserva y se eliminan con ella, pero no se pueden editar independientemente desde la interfaz. El código utiliza relaciones `ManyToOne` y `OneToMany`. Falta ofrecer la gestión completa de las relaciones y no se ven implementados los tres tipos distintos que pide la rúbrica (`1:1`, `1:N` y `N:N`).
 
 **Lógica del proyecto — Hecho.** El flujo principal de reservas está implementado: seleccionar fecha y productos, crear la reserva, consultar su estado, completarla o rechazarla desde el portal de personal, y cancelarla o eliminarla según el rol. El catálogo inicial contiene únicamente los productos y precios actuales de la panadería. 

@@ -14,24 +14,35 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.equipo.proyecto.model.EstadoCatalogo;
 import com.equipo.proyecto.model.Producto;
+import com.equipo.proyecto.repository.EstadoCatalogoRepository;
 import com.equipo.proyecto.repository.ProductoRepository;
 
 @Component
 public class ProductoCatalogoInicializador implements ApplicationRunner {
 
+    private static final String CATALOGO_INICIALIZADO = "menu-panaderia-v1";
     private static final String DESCRIPCION_UNIDAD = "Precio por unidad.";
     private static final String DESCRIPCION_KILO = "Precio por kilo completo. Cada unidad equivale a 1 kg.";
 
     private final ProductoRepository productoRepository;
+    private final EstadoCatalogoRepository estadoCatalogoRepository;
 
-    public ProductoCatalogoInicializador(ProductoRepository productoRepository) {
+    public ProductoCatalogoInicializador(
+            ProductoRepository productoRepository,
+            EstadoCatalogoRepository estadoCatalogoRepository) {
         this.productoRepository = productoRepository;
+        this.estadoCatalogoRepository = estadoCatalogoRepository;
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments arguments) {
+        if (estadoCatalogoRepository.existsById(CATALOGO_INICIALIZADO)) {
+            return;
+        }
+
         List<Producto> catalogo = catalogoReal();
         Set<String> nombresCatalogo = new HashSet<>();
         catalogo.forEach(producto -> nombresCatalogo.add(producto.getNombre()));
@@ -50,6 +61,7 @@ public class ProductoCatalogoInicializador implements ApplicationRunner {
                 .map(datos -> actualizarOCrear(datos, existentesPorNombre))
                 .toList();
         productoRepository.saveAll(productos);
+        estadoCatalogoRepository.save(new EstadoCatalogo(CATALOGO_INICIALIZADO));
     }
 
     private Producto actualizarOCrear(Producto datos, Map<String, Producto> existentesPorNombre) {
