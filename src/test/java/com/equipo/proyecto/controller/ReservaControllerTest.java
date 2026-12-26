@@ -31,6 +31,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -346,6 +347,40 @@ class ReservaControllerTest {
                         "No hay reservas para la fecha seleccionada.")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("clientePorFecha"))));
+    }
+
+    @Test
+    void personalDescargaCsvFiltradoPorFecha() throws Exception {
+        Usuario clienteIncluido = usuarioRepository.save(new Usuario(
+                "anaExportacion", passwordEncoder.encode("panaderia123"), Rol.USER));
+        Usuario clienteExcluido = usuarioRepository.save(new Usuario(
+                "fueraDeFecha", passwordEncoder.encode("panaderia123"), Rol.USER));
+        Producto producto = productoRepository.findAll().get(0);
+        LocalDate fechaReserva = LocalDate.now().plusDays(2);
+        reservaService.crear(
+                clienteIncluido, fechaReserva, List.of(new ReservaProductoForm(producto.getId(), 2)));
+        reservaService.crear(
+                clienteExcluido, fechaReserva.plusDays(1),
+                List.of(new ReservaProductoForm(producto.getId(), 1)));
+
+        mockMvc.perform(get("/personal/reservas/exportar")
+                        .param("fecha", fechaReserva.toString())
+                        .with(user("personal").roles("PERSONAL")))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type",
+                        org.hamcrest.Matchers.containsString("text/csv")))
+                .andExpect(header().string("Content-Disposition",
+                        org.hamcrest.Matchers.containsString("filename=\"reservas.csv\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("anaExportacion")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("fueraDeFecha"))));
+    }
+
+    @Test
+    void clienteNoPuedeDescargarCsvDeReservasDelPersonal() throws Exception {
+        mockMvc.perform(get("/personal/reservas/exportar")
+                        .with(user("cliente").roles("USER")))
+                .andExpect(status().isForbidden());
     }
 
     @Test

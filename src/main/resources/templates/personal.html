@@ -41,6 +41,12 @@
             <label for="fecha">Filtrar por día</label>
             <input id="fecha" name="fecha" type="date" th:value="${fechaSeleccionada}">
             <button class="secondary-button" type="submit">Filtrar</button>
+            <a class="secondary-button"
+               th:if="${fechaSeleccionada == ''}"
+               th:href="@{/personal/reservas/exportar}">Descargar CSV</a>
+            <a class="secondary-button"
+               th:if="${fechaSeleccionada != ''}"
+               th:href="@{/personal/reservas/exportar(fecha=${fechaSeleccionada})}">Descargar CSV</a>
             <a th:href="@{/personal}">Mostrar todos los días</a>
         </form>
 

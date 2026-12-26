@@ -464,6 +464,10 @@ nav {
     font-weight: 650;
 }
 
+.date-filter a.secondary-button {
+    text-decoration: none;
+}
+
 .staff-header-actions,
 .admin-user-actions {
     display: flex;

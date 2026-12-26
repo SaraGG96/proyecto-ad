@@ -4,13 +4,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.time.LocalDate;
+import java.io.IOException;
 import java.util.stream.Collectors;
 
 import jakarta.persistence.EntityNotFoundException;
 
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,13 +26,16 @@ import com.equipo.proyecto.model.EstadoReserva;
 import com.equipo.proyecto.model.Reserva;
 import com.equipo.proyecto.service.ReservaInvalidaException;
 import com.equipo.proyecto.service.ReservaService;
+import com.equipo.proyecto.service.ExportadorReservasCsv;
 
 @Controller
 public class HomeController {
     private final ReservaService reservaService;
+    private final ExportadorReservasCsv exportadorReservasCsv;
 
-    public HomeController(ReservaService reservaService) {
+    public HomeController(ReservaService reservaService, ExportadorReservasCsv exportadorReservasCsv) {
         this.reservaService = reservaService;
+        this.exportadorReservasCsv = exportadorReservasCsv;
     }
 
     @GetMapping("/")
@@ -67,6 +74,19 @@ public class HomeController {
         model.addAttribute("esAdmin", authentication.getAuthorities().stream()
                 .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority())));
         return "personal";
+    }
+
+    @GetMapping("/personal/reservas/exportar")
+    public ResponseEntity<byte[]> exportarReservas(
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) throws IOException {
+        List<Reserva> reservas = fecha == null
+                ? reservaService.listarTodas()
+                : reservaService.listarPorFecha(fecha);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"reservas.csv\"")
+                .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
+                .body(exportadorReservasCsv.exportar(reservas));
     }
 
     @PostMapping("/personal/reservas/{id}/estado")
