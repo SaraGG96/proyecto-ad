@@ -319,7 +319,6 @@ nav {
 }
 
 .customer-heading p:last-child,
-.placeholder-note,
 .product-card p,
 .empty-reservations,
 .reservation-order time {
@@ -341,11 +340,6 @@ nav {
 
 .section-heading .eyebrow {
     margin-bottom: .35rem;
-}
-
-.placeholder-note {
-    margin: 0;
-    font-size: .85rem;
 }
 
 .product-list {
